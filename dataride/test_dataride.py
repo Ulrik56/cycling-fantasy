@@ -116,6 +116,10 @@ def main():
         by_key[key(r["DisplayName"], r["BirthDate"])].add(r["UciId"])
     dup = sum(len(v) > 1 for v in by_key.values())
     check(dup == 0, f"{dup} ryttere deler både navn og fødselsdato")
+    for r in riders:
+        if len(by_key[key(r["DisplayName"], r["BirthDate"])]) > 1:
+            say(f"  - dublet: plads {r['Rank']}, {r['DisplayName']}, {r['NationName']}, "
+                f"{r['TeamName']}, {r['Points']} point")
 
     races = get_paged("Races", {"disciplineId": ROAD, "competitionId": TOUR_2026}, 40)
     check(len(races) == 22, f"Tour de France 2026: {len(races)} af 22 dele fundet")
@@ -138,7 +142,13 @@ def main():
         lost = [r["DisplayName"] for r in missing if r.get("PointPcR")]
         check(not lost, f"{stage}: {len(lost)} ryttere med point mangler kobling {lost[:5]}")
         if missing:
-            say(f"  - eksempler: {[r['DisplayName'] for r in missing[:5]]}")
+            for m in missing[:5]:
+                surname = m["DisplayName"].split()[0].upper()
+                near = [(r["DisplayName"], r["BirthDate"] == m["BirthDate"]) for r in riders
+                        if r["DisplayName"].upper().split()[0] == surname]
+                same_day = [r["DisplayName"] for r in riders if r["BirthDate"] == m["BirthDate"]]
+                say(f"  - {m['DisplayName']} ({m.get('TeamName')}): samme efternavn "
+                    f"(navn, samme fødselsdato) {near}; samme fødselsdato {same_day}")
 
     for stage, name, expected in EXPECTED:
         got = points.get((stage, name))

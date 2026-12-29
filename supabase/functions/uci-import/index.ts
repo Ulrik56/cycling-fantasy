@@ -105,7 +105,7 @@ async function calendar(b: Row) {
 }
 
 // Kvinder og juniorer giver ikke point på herrernes rangliste.
-const isMen = (r: Row) => /^men (elite|under)/i.test(String(r.CategoryCode ?? "").trim());
+const isMen = (r: Row) => /^(men (elite|under)|mixed elite)/i.test(String(r.CategoryCode ?? "").trim());
 // Trøjestillingen undervejs giver ingen UCI-point og springes over.
 const skip = (name: string) => /^(stage|overall) (points|mountain|youth|sprint|team)|youth|team classification/i.test(name);
 
@@ -116,7 +116,7 @@ async function race(id: number, dry = false) {
     if (!isMen(r)) { log.push({ skipped: r.CategoryCode, name: r.RaceName }); continue; }
     const e = await post("Events", { disciplineId: ROAD, raceId: r.Id });
     const events: Row[] = Array.isArray(e) ? e : e.data ?? [];
-    const rows: Row[] = [];
+    let rows: Row[] = [];
     for (const ev of events) {
       const cls = clean(ev.EventName) ?? "Result";
       if (skip(cls)) continue;
@@ -129,7 +129,7 @@ async function race(id: number, dry = false) {
         let rank = parseInt(x.Rank) || null;
         let teamName = clean(x.TeamName);
         // Holdtidskørsel: kun holdets første rytter har placering og holdnavn.
-        if (ev.IsTeamEvent && /^stage classification$/i.test(cls)) {
+        if (ev.IsTeamEvent && /^(stage|general) classification$/i.test(cls)) {
           if (rank) team = { rank, teamName };
           else if (!status && team) { rank = team.rank; teamName ??= team.teamName; }
         }
@@ -141,6 +141,7 @@ async function race(id: number, dry = false) {
     }
     const stage = { id: r.Id, race_id: id, name: clean(r.RaceName) ?? "Race", category: clean(r.CategoryCode),
       stage_date: day(r.StartDate) ?? day(r.Date) };
+    if (/^mixed/i.test(stage.category ?? "")) rows = await rpc("import_known", { p_rows: rows });
     if (dry) log.push({ stage, raw: r, events: events.map((x) => x.EventName), n: rows.length, first: rows[0] });
     else await rpc("import_stage", { p_stage: stage, p_rows: rows });
   }

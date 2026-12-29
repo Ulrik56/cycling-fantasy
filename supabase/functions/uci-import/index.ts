@@ -73,6 +73,25 @@ async function ranking(b: Row) {
   return { found: list.length, ranking: await rpc("import_ranking", { p_moment: b.moment, p_newest: !!b.newest, p_rows: rows }) };
 }
 
+// Officielle trupper. Kun herrernes WorldTeams (WTT) og ProTeams (PRT).
+async function squads(b: Row) {
+  const r = await fetch(`https://uci-teams.tech.uci.ch/api/team-directory/seasons/${Number(b.year)}`, {
+    headers: { "User-Agent": "Cykelmanager/0.1 (+https://cykelmanager.dk)" },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!r.ok) throw new Error(`Trupper: HTTP ${r.status}`);
+  const data = await r.json();
+  const rows = data.riders.filter((x: Row) => x.disciplineId === ROAD && ["WTT", "PRT"].includes(x.teamType))
+    .map((x: Row) => ({
+      uci_id: x.uciId, name: clean(`${x.lastName} ${x.firstName}`), birth_date: x.dateOfBirth,
+      nation: x.nationality, team_code: x.teamCode, team_name: clean(x.teamName), team_type: x.teamType, neo: !!x.neo,
+    }));
+  if (rows.length < 500) throw new Error(`Trupper: kun ${rows.length} ryttere`);
+  const ids = new Set(rows.map((x: Row) => x.uci_id));
+  if (ids.size !== rows.length) throw new Error("Trupper: samme rytter på to hold");
+  return { found: rows.length, saved: await rpc("import_squads", { p_season: Number(b.year), p_rows: rows }) };
+}
+
 async function calendar(b: Row) {
   const list = await paged("Competitions", {
     disciplineId: ROAD, "sort[0][field]": "StartDate", "sort[0][dir]": "desc",
@@ -152,6 +171,7 @@ Deno.serve(async (req) => {
     const b = await req.json();
     const out = b.action === "ranking" ? await ranking(b)
       : b.action === "calendar" ? await calendar(b)
+      : b.action === "squads" ? await squads(b)
       : b.action === "race" ? await race(b.id, !!b.dry)
       : b.action === "work" ? await work()
       : { error: "Ukendt handling" };

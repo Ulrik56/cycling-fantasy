@@ -64,11 +64,13 @@ async function ranking(b: Row) {
     rankingId: 1, disciplineId: ROAD, rankingTypeId: 1,
     ...filters({ RaceTypeId: 0, CategoryId: MEN_ELITE, SeasonId: b.season, MomentId: b.moment }),
   }, 1000);
-  const rows = list.filter((r) => r.UciId).map((r) => ({
+  // Ældre ranglister kan have den samme rytter to gange.
+  const once = [...new Map(list.filter((r) => r.UciId).map((r) => [r.UciId, r])).values()];
+  const rows = once.map((r) => ({
     uci_id: r.UciId, name: clean(r.DisplayName), birth_date: day(r.BirthDate), nation: clean(r.NationName),
     team_code: clean(r.TeamCode), team_name: clean(r.TeamName), points: r.Points,
   }));
-  return { ranking: await rpc("import_ranking", { p_moment: b.moment, p_newest: !!b.newest, p_rows: rows }) };
+  return { found: list.length, ranking: await rpc("import_ranking", { p_moment: b.moment, p_newest: !!b.newest, p_rows: rows }) };
 }
 
 async function calendar(b: Row) {

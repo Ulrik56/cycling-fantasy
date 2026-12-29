@@ -1,0 +1,118 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { SEASON } from './config';
+import { supabase, run, fetchAllRiders, errorText } from './supabase';
+import Login from './Login';
+import Holdbygger from './Holdbygger';
+import Hold from './Hold';
+import Admin from './Admin';
+
+const formatDeadline = (iso) => new Date(iso).toLocaleString('da-DK', {
+  weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen',
+});
+
+function Tilmeld({ onDone }) {
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try {
+      await run(supabase.rpc('join_game', { p_name: name }));
+      await onDone();
+    } catch (err) { setError(errorText(err)); setBusy(false); }
+  };
+  return (
+    <form className="cf-panel cf-narrow" onSubmit={submit}>
+      <h2>Kom med i spillet</h2>
+      <label>Dit navn<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" minLength={2} maxLength={40} required /></label>
+      <p>Navnet vises for de andre deltagere.</p>
+      {error && <p className="cf-error" role="alert">{error}</p>}
+      <button className="cf-primary" disabled={busy}>{busy ? 'Et øjeblik…' : 'Vær med'}</button>
+    </form>
+  );
+}
+
+export default function Spil() {
+  const [session, setSession] = useState(undefined); // undefined = ved ikke endnu
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState('mit');
+  const [, tick] = useState(0);
+  const userId = session?.user?.id;
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const me = await run(supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle());
+      if (!me) { setData({ me: null }); return; }
+      const [season, riders, teams, profiles, picks] = await Promise.all([
+        run(supabase.from('seasons').select('*').eq('year', SEASON).single()),
+        fetchAllRiders(SEASON),
+        run(supabase.from('teams').select('*').eq('season', SEASON).order('name')),
+        run(supabase.from('profiles').select('user_id,display_name')),
+        run(supabase.from('team_riders').select('team_id,rider_id')),
+      ]);
+      setData({ me, season, riders, teams, profiles, picks });
+      setError('');
+    } catch (e) { setError(errorText(e)); }
+  }, [userId]);
+
+  useEffect(() => { setData(null); setTab('mit'); load(); }, [load]);
+
+  // Lås skærmen, når deadline passerer, mens siden er åben
+  const deadline = data?.season?.deadline;
+  useEffect(() => {
+    if (!deadline) return undefined;
+    const t = setInterval(() => tick((n) => n + 1), 15000);
+    return () => clearInterval(t);
+  }, [deadline]);
+  const locked = deadline ? Date.now() >= new Date(deadline).getTime() : false;
+  useEffect(() => { if (locked) load(); }, [locked, load]);
+
+  let body;
+  if (session === undefined) body = <p className="cf-wait">Henter…</p>;
+  else if (!session) body = <Login />;
+  else if (error && !data) body = <div className="cf-panel cf-narrow"><p className="cf-error" role="alert">{error}</p><button className="cf-primary" onClick={load}>Prøv igen</button></div>;
+  else if (!data) body = <p className="cf-wait">Henter…</p>;
+  else if (!data.me) body = <Tilmeld onDone={load} />;
+  else {
+    const myTeam = data.teams.find((t) => t.user_id === userId);
+    const myPicks = data.picks.filter((p) => p.team_id === myTeam?.id).map((p) => p.rider_id);
+    const tabs = [['mit', 'Mit hold'], ['hold', `Deltagere (${data.teams.length})`]];
+    if (data.me.is_admin) tabs.push(['admin', 'Admin']);
+    body = (
+      <>
+        <p className="cf-deadline">{locked ? 'Holdene er låst' : <>Deadline <strong>{formatDeadline(deadline)}</strong></>}</p>
+        <div className="cf-tabs">
+          {tabs.map(([id, label]) => (
+            <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
+          ))}
+        </div>
+        {error && <p className="cf-error" role="alert">{error}</p>}
+        {/* Holdbyggeren bliver i siden, så valg ikke forsvinder ved faneskift */}
+        <div hidden={tab !== 'mit'}>
+          <Holdbygger key={String(locked)} season={data.season} riders={data.riders}
+            team={myTeam} picks={myPicks} locked={locked} onSaved={load} />
+        </div>
+        {tab === 'hold' && <Hold {...data} locked={locked} />}
+        {tab === 'admin' && data.me.is_admin && <Admin season={data.season} riderCount={data.riders.length} onChange={load} />}
+      </>
+    );
+  }
+
+  return (
+    <main className="cf">
+      <header>
+        <h1>Cycling Fantasy <span>{SEASON}</span></h1>
+        {session && <button className="cf-link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Log ud</button>}
+      </header>
+      {body}
+    </main>
+  );
+}

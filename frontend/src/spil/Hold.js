@@ -1,7 +1,7 @@
 import React from 'react';
 import { num } from './Rytter';
 
-export default function Hold({ teams, profiles, riders, picks, locked }) {
+export default function Hold({ teams, profiles, riders, picks, locked, onOpen }) {
   const owner = Object.fromEntries(profiles.map((p) => [p.user_id, p.display_name]));
   const byId = new Map(riders.map((r) => [r.id, r]));
   if (!teams.length) return <div className="cf-panel"><p>Ingen har oprettet et hold endnu.</p></div>;
@@ -16,7 +16,7 @@ export default function Hold({ teams, profiles, riders, picks, locked }) {
           return (
             <li key={t.id}><details>
               <summary className="cf-team">{head}</summary>
-              <ol className="cf-picks">{list.map((r) => <li key={r.id}><span>{r.name}</span><span>{num(r.price)}</span></li>)}</ol>
+              <ol className="cf-picks">{list.map((r) => <li key={r.id}><button type="button" className="cf-link" disabled={!r.cyclist_id} onClick={() => onOpen(r.cyclist_id)}>{r.name}</button><span>{num(r.price)}</span></li>)}</ol>
             </details></li>
           );
         })}

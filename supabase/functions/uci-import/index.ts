@@ -69,8 +69,14 @@ async function ranking(b: Row) {
   const rows = once.map((r) => ({
     uci_id: r.UciId, name: clean(r.DisplayName), birth_date: day(r.BirthDate), nation: clean(r.NationName),
     team_code: clean(r.TeamCode), team_name: clean(r.TeamName), points: r.Points,
+    sanctions: r.SanctionPoints ?? 0,
   }));
-  return { found: list.length, ranking: await rpc("import_ranking", { p_moment: b.moment, p_newest: !!b.newest, p_rows: rows }) };
+  // moment 0 = den nyeste. UCI fortæller selv, hvilken det er.
+  const moment = once[0].MomentId;
+  const date = day(once[0].ComputationDate);
+  const saved = await rpc("import_ranking", { p_moment: moment, p_newest: !!b.newest, p_rows: rows });
+  const sanctions = await rpc("import_sanctions", { p_moment: moment, p_date: date, p_rows: rows });
+  return { moment, date, found: list.length, saved, sanctions };
 }
 
 // Officielle trupper. Kun herrernes WorldTeams (WTT) og ProTeams (PRT).

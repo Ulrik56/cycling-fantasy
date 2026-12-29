@@ -5,6 +5,8 @@ import Login from './Login';
 import Holdbygger from './Holdbygger';
 import Hold from './Hold';
 import Admin from './Admin';
+import Ryttere from './Ryttere';
+import Profil from './Profil';
 
 const formatDeadline = (iso) => new Date(iso).toLocaleString('da-DK', {
   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen',
@@ -33,7 +35,25 @@ function Tilmeld({ onDone }) {
   );
 }
 
+// Den åbne profil står i adressen, så tilbageknappen lukker den, og siden kan deles.
+const readHash = () => Number(/^#rytter-(\d+)$/.exec(window.location.hash)?.[1]) || null;
+const openProfile = (id) => { window.location.hash = `rytter-${id}`; };
+const closeProfile = () => {
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+};
+function useProfile() {
+  const [id, setId] = useState(readHash);
+  useEffect(() => {
+    const update = () => setId(readHash());
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  return id;
+}
+
 export default function Spil() {
+  const profile = useProfile();
   const [session, setSession] = useState(undefined); // undefined = ved ikke endnu
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -84,7 +104,7 @@ export default function Spil() {
   else {
     const myTeam = data.teams.find((t) => t.user_id === userId);
     const myPicks = data.picks.filter((p) => p.team_id === myTeam?.id).map((p) => p.rider_id);
-    const tabs = [['mit', 'Mit hold'], ['hold', `Deltagere (${data.teams.length})`]];
+    const tabs = [['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['hold', `Deltagere (${data.teams.length})`]];
     if (data.me.is_admin) tabs.push(['admin', 'Admin']);
     body = (
       <>
@@ -98,10 +118,12 @@ export default function Spil() {
         {/* Holdbyggeren bliver i siden, så valg ikke forsvinder ved faneskift */}
         <div hidden={tab !== 'mit'}>
           <Holdbygger key={String(locked)} season={data.season} riders={data.riders}
-            team={myTeam} picks={myPicks} locked={locked} onSaved={load} />
+            team={myTeam} picks={myPicks} locked={locked} onSaved={load} onOpen={openProfile} />
         </div>
-        {tab === 'hold' && <Hold {...data} locked={locked} />}
+        {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}
+        {tab === 'hold' && <Hold {...data} locked={locked} onOpen={openProfile} />}
         {tab === 'admin' && data.me.is_admin && <Admin season={data.season} riderCount={data.riders.length} onChange={load} />}
+        {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} />}
       </>
     );
   }

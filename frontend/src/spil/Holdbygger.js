@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase, run, errorText } from './supabase';
-import { Foto, num, searchKey } from './Rytter';
+import { RytterKnap, num, searchKey } from './Rytter';
 
-export default function Holdbygger({ season, riders, team, picks, locked, onSaved }) {
+export default function Holdbygger({ season, riders, team, picks, locked, onSaved, onOpen }) {
   const [chosen, setChosen] = useState(() => new Set(picks));
   const [name, setName] = useState(team?.name || '');
   const [query, setQuery] = useState('');
@@ -25,7 +25,7 @@ export default function Holdbygger({ season, riders, team, picks, locked, onSave
   }, [dirty]);
 
   const q = searchKey(query.trim());
-  const visible = riders.filter((r) => (!q || searchKey(r.name).includes(q))
+  const visible = riders.filter((r) => (!q || searchKey(`${r.name} ${r.team}`).includes(q))
     && (!onlyMine || chosen.has(r.id))
     && (!onlyAffordable || chosen.has(r.id) || (r.price <= left && !full)));
 
@@ -55,7 +55,7 @@ export default function Holdbygger({ season, riders, team, picks, locked, onSave
       )}
       {!locked && (
         <div className="cf-filters">
-          <input type="search" aria-label="Søg rytter" placeholder="Søg rytter" value={query} onChange={(e) => setQuery(e.target.value)}
+          <input type="search" aria-label="Søg rytter eller hold" placeholder="Søg rytter eller hold" value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} />
           <button type="button" aria-pressed={onlyMine} onClick={() => setOnlyMine(!onlyMine)}>Valgte</button>
           <button type="button" aria-pressed={onlyAffordable} onClick={() => setOnlyAffordable(!onlyAffordable)}>Har råd til</button>
@@ -66,13 +66,14 @@ export default function Holdbygger({ season, riders, team, picks, locked, onSave
           const on = chosen.has(r.id);
           const blocked = !on && (full || r.price > left);
           return (
-            <li key={r.id}>
-              <button type="button" className="cf-rider" aria-pressed={on} disabled={locked || blocked} onClick={() => toggle(r.id)}>
-                <Foto name={r.name} />
-                <span className="cf-name">{r.name}</span>
-                <span className="cf-price">{num(r.price)}</span>
-                {!locked && <span className="cf-mark" aria-hidden="true">{on ? '✓' : '+'}</span>}
-              </button>
+            <li key={r.id} className="cf-row" data-on={on || undefined} data-blocked={(!locked && blocked) || undefined}>
+              <RytterKnap rider={r} onOpen={onOpen} />
+              {locked ? <span className="cf-price">{num(r.price)}</span> : (
+                <button type="button" className="cf-pick" aria-pressed={on} aria-label={`Vælg ${r.name}, ${num(r.price)} point`} disabled={blocked} onClick={() => toggle(r.id)}>
+                  <span className="cf-price">{num(r.price)}</span>
+                  <span className="cf-mark" aria-hidden="true">{on ? '✓' : '+'}</span>
+                </button>
+              )}
             </li>
           );
         })}

@@ -14,16 +14,24 @@ export const run = async (query) => {
 };
 
 const PAGE = 1000; // Supabase returnerer højst 1000 rækker ad gangen
-export const fetchAllRiders = async (season) => {
+const fetchAll = async (query) => {
   const all = [];
   for (let from = 0; ; from += PAGE) {
-    const rows = await run(
-      supabase.from('riders').select('id,name,price').eq('season', season)
-        .order('price', { ascending: false }).order('id').range(from, from + PAGE - 1)
-    );
+    const rows = await run(query().range(from, from + PAGE - 1));
     all.push(...rows);
     if (rows.length < PAGE) return all;
   }
+};
+
+// Ryttere med pris og det hold, de kører for i sæsonen.
+export const fetchAllRiders = async (season) => {
+  const [riders, squads] = await Promise.all([
+    fetchAll(() => supabase.from('riders').select('id,name,price,cyclist_id').eq('season', season)
+      .order('price', { ascending: false }).order('id')),
+    fetchAll(() => supabase.from('squads').select('cyclist_id,team_name,neo').eq('season', season).order('cyclist_id')),
+  ]);
+  const byCyclist = new Map(squads.map((s) => [s.cyclist_id, s]));
+  return riders.map((r) => ({ ...r, team: byCyclist.get(r.cyclist_id)?.team_name || '', neo: Boolean(byCyclist.get(r.cyclist_id)?.neo) }));
 };
 
 export const errorText = (e) => {

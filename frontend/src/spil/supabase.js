@@ -28,10 +28,13 @@ export const fetchAllRiders = async (season) => {
   const [riders, squads] = await Promise.all([
     fetchAll(() => supabase.from('riders').select('id,name,price,cyclist_id').eq('season', season)
       .order('price', { ascending: false }).order('id')),
-    fetchAll(() => supabase.from('squads').select('cyclist_id,team_name,neo').eq('season', season).order('cyclist_id')),
+    fetchAll(() => supabase.from('squads').select('cyclist_id,team_name,neo,nation').eq('season', season).order('cyclist_id')),
   ]);
   const byCyclist = new Map(squads.map((s) => [s.cyclist_id, s]));
-  return riders.map((r) => ({ ...r, team: byCyclist.get(r.cyclist_id)?.team_name || '', neo: Boolean(byCyclist.get(r.cyclist_id)?.neo) }));
+  return riders.map((r) => {
+    const s = byCyclist.get(r.cyclist_id);
+    return { ...r, team: s?.team_name || '', neo: Boolean(s?.neo), nation: s?.nation };
+  });
 };
 
 export const errorText = (e) => {

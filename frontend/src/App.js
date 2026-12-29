@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Trophy, Users, TrendingUp, RefreshCw, Calendar, Award, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import Flag from './Flag';
 
 // GOOGLE SHEETS CONFIGURATION
 const GOOGLE_SHEET_ID = '1RfoTiYhMI-Yr7123evM4_PeSYn87W20UCBerhqV_Ztg';
@@ -300,27 +301,34 @@ const TEAMS = {
   "Team Anders M": ["VAN AERT Wout", "GALL Felix", "KOOIJ Olav", "BRENNAN Matthew", "CHRISTEN Jan", "HIRSCHI Marc", "SEIXAS Paul", "PLAPP Luke", "ABRAHAMSEN Jonas", "CORT Magnus", "DEL GROSSO Tibor", "WITHEN PHILIPSEN Albert", "VACEK Mathias", "FISHER-BLACK Finn", "LEKNESSUND Andreas", "NORDHAGEN Jørgen", "GEOGHEGAN HART Tao", "KRAGH ANDERSEN Søren", "VALGREN Michael", "VAN BAARLE Dylan"]
 };
 
-// Funktion til at normalisere navn (fjern accenter) for fil-lookup
-const normalizeForFile = (name) => {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // Fjern accenter (\u00e9, \u00fc, \u010d osv.)
-    .replace(/\u00f8/g, 'o').replace(/\u00d8/g, 'O') // Nordiske bogstaver som NFD ikke r\u00f8rer
-    .replace(/\u00e5/g, 'a').replace(/\u00c5/g, 'A')
-    .replace(/\u00e6/g, 'ae').replace(/\u00c6/g, 'AE')
-    .replace(/['\u2018\u2019]/g, ''); // Fjern apostroffer (lige og kr\u00f8llede)
+// Ryttere pr. land (UCI's landekoder)
+const NATIONS = {
+  "***": ["VLASOV Aleksandr"],
+  "AUS": ["O'CONNOR Ben", "PLAPP Luke"],
+  "AUT": ["GALL Felix"],
+  "BEL": ["DE BONDT Dries", "DE LIE Arnaud", "EVENEPOEL Remco", "LECERF Junior", "MERLIER Tim", "NYS Thibau", "PHILIPSEN Jasper", "SEGAERT Alec", "UIJTDEBROEKS Cian", "VAN AERT Wout", "VAN EETVELT Lennert", "VAN GILS Maxim", "VAN WILDER Ilan", "WIDAR Jarno"],
+  "COL": ["Fernando Gaviria", "MARTÍNEZ Daniel Felipe"],
+  "CZE": ["BITTNER Pavel", "VACEK Mathias"],
+  "DEN": ["ANDRESEN Tobias Lund", "ASGREEN Kasper", "BJERG Mikkel", "FOLDAGER Anders", "HELLEMOSE Asbjørn", "KRAGH ANDERSEN Søren", "KRON Andreas", "VALGREN Michael", "VINGEGAARD Jonas", "CORT Magnus", "ØXENBERG Peter", "WITHEN PHILIPSEN Albert"],
+  "ERI": ["GIRMAY Biniam"],
+  "ESP": ["LANDA Mikel", "MAS Enric", "PERICAS Adrià", "RODRÍGUEZ Carlos", "TORRES Pablo"],
+  "FRA": ["Benoît Cosnefroy", "BISIAUX Léo", "GAUDU David", "LAPEIRA Paul", "LAPORTE Christophe", "MAGNIER Paul", "MOLARD Rudy", "RONDEL Mathys", "SEIXAS Paul", "VAUQUELIN Kévin", "ZINGLE Axel"],
+  "GBR": ["BLACKMORE Joseph", "BRENNAN Matthew", "GEOGHEGAN HART Tao", "ONLEY Oscar", "POOLE Max David"],
+  "GER": ["TEUTENBERG Tim Torn"],
+  "HUN": ["VALTER Attila"],
+  "ITA": ["AGOSTINACCHIO Mattia", "DAINESE Alberto", "GANNA Filippo", "PELLIZZARI Giulio", "TIBERI Antonio"],
+  "MEX": ["DEL TORO Isaac"],
+  "NED": ["ARENSMAN Thymen", "DEL GROSSO Tibor", "GROENEWEGEN Dylan", "KOOIJ Olav", "LEMMEN Bart", "VAN BAARLE Dylan"],
+  "NOR": ["ABRAHAMSEN Jonas", "LEKNESSUND Andreas", "NORDHAGEN Jørgen"],
+  "NZL": ["FISHER-BLACK Finn"],
+  "POR": ["MORGADO António"],
+  "SLO": ["MOHORIČ Matej", "OMRZEL Jakob", "ROGLIČ Primož"],
+  "SUI": ["CHRISTEN Jan", "HIRSCHI Marc", "KÜNG Stefan"],
+  "SVK": ["KUBIŠ Lukáš"],
+  "SWE": ["SÖDERQVIST Jakob"],
+  "USA": ["LAMPERTI Luke", "RICCITELLO Matthew", "SIMMONS Quinn"],
 };
-
-// Funktion til at konvertere rytter navn til foto URL
-const getRiderPhotoUrl = (riderName) => {
-  // Normaliser navnet for fil-lookup (fjern accenter)
-  // "VAUQUELIN Kévin" -> "VAUQUELIN Kevin.webp"
-  // "KÜNG Stefan" -> "KUNG Stefan.webp"
-  const normalized = normalizeForFile(riderName);
-  // encodeURI sikrer at mellemrum/specialtegn altid kodes ens i URL'en
-  // Add version to bust cache
-  return encodeURI(`/images/riders/${normalized}.webp`) + '?v=3';
-};
+const nationOf = (rider) => Object.keys(NATIONS).find((n) => NATIONS[n].includes(rider));
 
 function CyclingFantasyManager() {
   const [teams] = useState(TEAMS);
@@ -896,55 +904,7 @@ function CyclingFantasyManager() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                      <div style={{
-                        width: '2.5rem',
-                        height: '2.5rem',
-                        borderRadius: '50%',
-                        overflow: 'hidden',
-                        background: 'linear-gradient(135deg, #3b82f6, #9333ea)',
-                        flexShrink: 0,
-                        position: 'relative',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}>
-                        <img
-                          src={getRiderPhotoUrl(rider)}
-                          alt={rider}
-                          loading="lazy"
-                          decoding="async"
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            position: 'absolute'
-                          }}
-                          onError={(e) => {
-                            // Prøv igen et par gange ved midlertidig load-fejl, før vi viser initialer
-                            const img = e.target;
-                            const tries = Number(img.dataset.retry || 0);
-                            if (tries < 2) {
-                              img.dataset.retry = tries + 1;
-                              setTimeout(() => { img.src = getRiderPhotoUrl(rider) + '&r=' + Date.now(); }, 700);
-                              return;
-                            }
-                            img.style.display = 'none';
-                            if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
-                          }}
-                        />
-                        <div style={{
-                          fontSize: '0.875rem',
-                          fontWeight: 'bold',
-                          color: 'white',
-                          display: 'none',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: '100%',
-                          height: '100%'
-                        }}>
-                          {rider.split(' ')[0]?.[0]}{rider.split(' ')[1]?.[0]}
-                        </div>
-                      </div>
+                      <Flag nation={nationOf(rider)} />
                       <p style={{ fontWeight: '600', fontSize: '1.125rem', margin: 0 }}>{rider}</p>
                       {isVueltaPeriod() && vueltaRiders[rider] && <VueltaBadge />}
                     </div>
@@ -1013,49 +973,7 @@ function CyclingFantasyManager() {
                             gap: '0.75rem'
                           }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                              <div style={{
-                                width: '2rem',
-                                height: '2rem',
-                                borderRadius: '50%',
-                                overflow: 'hidden',
-                                background: 'linear-gradient(135deg, #3b82f6, #9333ea)',
-                                flexShrink: 0,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                position: 'relative'
-                              }}>
-                                <img
-                                  src={getRiderPhotoUrl(rider)}
-                                  alt={rider}
-                                  loading="lazy"
-                                  decoding="async"
-                                  style={{
-                                    width: '100%',
-                                    height: '100%',
-                                    objectFit: 'cover',
-                                    position: 'absolute'
-                                  }}
-                                  onError={(e) => {
-                                    const img = e.target;
-                                    const tries = Number(img.dataset.retry || 0);
-                                    if (tries < 2) {
-                                      img.dataset.retry = tries + 1;
-                                      setTimeout(() => { img.src = getRiderPhotoUrl(rider) + '&r=' + Date.now(); }, 700);
-                                      return;
-                                    }
-                                    img.style.display = 'none';
-                                  }}
-                                />
-                                <div style={{
-                                  fontSize: '0.75rem',
-                                  fontWeight: 'bold',
-                                  color: 'white',
-                                  zIndex: 0
-                                }}>
-                                  {index + 1}
-                                </div>
-                              </div>
+                              <Flag nation={nationOf(rider)} />
                               <span>{rider}</span>
                               {isVueltaPeriod() && vueltaRiders[rider] && <VueltaBadge />}
                             </div>

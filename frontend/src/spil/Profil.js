@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SEASON } from './config';
 import { supabase, run, errorText } from './supabase';
-import { Foto, num } from './Rytter';
+import Flag, { countryName } from '../Flag';
+import { num } from './Rytter';
 import { stageLabel, groupResults, bestResults, rankText, age, dateText, periodText } from './resultater';
 
 function Resultater({ results }) {
@@ -60,11 +61,11 @@ export default function Profil({ id, rider, onClose }) {
       onClick={(e) => { if (e.target === dialog.current) onClose(); }}>
       <div className="cf-profile-body">
         <div className="cf-profile-top">
-          <Foto name={name} />
+          {(data || rider) && <Flag nation={data ? data.nation : rider.nation} />}
           <div>
             <h2 id="profil-navn">{name}</h2>
             <p>{team?.team || rider?.team || (data && `Ikke på et hold i ${SEASON} endnu`)}{team?.neo && ' · ny professionel'}</p>
-            {data && <p className="cf-muted">{[data.nation, data.birth_date && `${age(data.birth_date)} år`].filter(Boolean).join(' · ')}</p>}
+            {data && <p className="cf-muted">{[countryName(data.nation), data.birth_date && `${age(data.birth_date)} år`].filter(Boolean).join(' · ')}</p>}
           </div>
           <button type="button" className="cf-close" aria-label="Luk profil" onClick={onClose}>✕</button>
         </div>

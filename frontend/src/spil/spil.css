@@ -53,9 +53,8 @@ body { margin: 0; background: #0f172a; }
 .cf-row[data-on] { background: #2d3413; }
 .cf .cf-pick:disabled { color: #8a98b0; }
 .cf-row[data-blocked] .cf-name { color: #a3b0c6; }
-.cf-row[data-blocked] .cf-foto { opacity: .55; }
+.cf-row[data-blocked] .flag { opacity: .55; }
 @media (hover: hover) { .cf .cf-rider:hover:enabled .cf-name { text-decoration: underline; } .cf .cf-rider small { display: inline-block; width: 100%; } }
-.cf-foto { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; background: #334155; display: grid; place-items: center; font-size: .9rem; }
 .cf-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .cf-price { font-variant-numeric: tabular-nums; }
 .cf-mark { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; }
@@ -82,7 +81,7 @@ summary.cf-team { cursor: pointer; }
 .cf-profile-body { min-height: 100%; padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
 .cf-profile-top { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
 .cf-profile-top > div { flex: 1; min-width: 0; }
-.cf-profile-top .cf-foto { width: 72px; height: 72px; font-size: 1.5rem; }
+.cf-profile-top .flag { width: 66px; height: 44px; margin-top: .4rem; }
 .cf-profile-top h2 { margin: .25rem 0; font-size: clamp(1.6rem, 6vw, 2.25rem); overflow-wrap: anywhere; }
 .cf-profile-top p { margin: 0; }
 .cf .cf-close { flex: none; width: 48px; height: 48px; background: none; border: 0; color: #fff; font-size: 1.35rem; }

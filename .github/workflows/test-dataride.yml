@@ -1,0 +1,21 @@
+name: Test UCI DataRide
+
+# Kører kun på testgrenen. Skriver intet nogen steder og bruger ingen secrets.
+on:
+  push:
+    branches: [test-dataride]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install requests==2.32.3
+      - run: python dataride/test_dataride.py

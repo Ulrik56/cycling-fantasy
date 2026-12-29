@@ -109,7 +109,7 @@ export default function Spil() {
   return (
     <main className="cf">
       <header>
-        <h1>Cykelmanager.dk</h1>
+        <h1>Cykelmanager</h1>
         {session && <button className="cf-link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Log ud</button>}
       </header>
       {body}

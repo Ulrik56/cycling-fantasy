@@ -584,7 +584,7 @@ function CyclingFantasyManager() {
         <div style={{ maxWidth: '80rem', margin: '0 auto 2rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '1rem' }}>
             <h1 className="title-font" style={{ fontSize: 'clamp(2rem, 8vw, 4.5rem)', color: '#facc15', margin: 0 }}>
-              Cykelmanager.dk
+              Cykelmanager
             </h1>
             <button
               onClick={() => setShowSettings(!showSettings)}

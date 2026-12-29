@@ -73,7 +73,8 @@ async function ranking(b: Row) {
 
 async function calendar(b: Row) {
   const list = await paged("Competitions", {
-    disciplineId: ROAD, ...filters({ RaceTypeId: 0, CategoryId: 0, SeasonId: b.season }),
+    disciplineId: ROAD, "sort[0][field]": "StartDate", "sort[0][dir]": "desc",
+    ...filters({ RaceTypeId: 0, CategoryId: 0, SeasonId: b.season }),
   }, 40);
   const rows = list.filter((r) => r.ClassCode !== "1.WWT" && r.ClassCode !== "2.WWT").map((r) => ({
     id: r.CompetitionId, uci_season: b.season, name: clean(r.CompetitionName), class: clean(r.ClassCode),
@@ -83,7 +84,7 @@ async function calendar(b: Row) {
 }
 
 // Kvinder og juniorer giver ikke point på herrernes rangliste.
-const isMen = (r: Row) => /^M(E|U)/i.test(String(r.CategoryCode ?? "").trim());
+const isMen = (r: Row) => /^men (elite|under)/i.test(String(r.CategoryCode ?? "").trim());
 // Trøjestillingen undervejs giver ingen UCI-point og springes over.
 const skip = (name: string) => /^(stage|overall) (points|mountain|youth|sprint|team)|youth|team classification/i.test(name);
 

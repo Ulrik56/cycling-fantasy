@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { supabase, run, errorText } from './supabase';
-
-const SHEET = 'https://docs.google.com/spreadsheets/d/1RfoTiYhMI-Yr7123evM4_PeSYn87W20UCBerhqV_Ztg/export?format=csv&gid=0';
+import Fejlmeldinger from './Fejlmeldinger';
 
 // datetime-local arbejder i telefonens/computerens egen tid
 const toLocalInput = (iso) => {
@@ -9,18 +8,7 @@ const toLocalInput = (iso) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
 
-// En rytter pr. linje: "EFTERNAVN Fornavn;1234"
-export const parseRiders = (text) => {
-  const riders = []; const bad = [];
-  text.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
-    const m = line.match(/^(.+?)\s*[;\t]\s*(\d+)$/);
-    if (m) riders.push({ name: m[1], price: Number(m[2]) }); else bad.push(line);
-  });
-  return { riders, bad };
-};
-
-export default function Admin({ season, riderCount, onChange }) {
-  const [text, setText] = useState('');
+export default function Admin({ season, riderCount, reports, profiles, onChange }) {
   const [budget, setBudget] = useState(season.budget);
   const [size, setSize] = useState(season.team_size);
   const [deadline, setDeadline] = useState(toLocalInput(season.deadline));
@@ -33,21 +21,6 @@ export default function Admin({ season, riderCount, onChange }) {
     setBusy(false);
   };
 
-  const fromSheet = () => attempt(async () => {
-    const res = await fetch(SHEET);
-    if (!res.ok) throw new Error('Kunne ikke hente Google Sheet.');
-    const lines = (await res.text()).split('\n').slice(1).map((l) => l.split(',').map((c) => c.trim().replace(/"/g, '')))
-      .filter((c) => c[0]).map((c) => `${c[0]};${parseInt(c[1], 10) || 0}`);
-    setText(lines.join('\n'));
-    return `${lines.length} ryttere er hentet. Ret listen til, og tryk derefter Gem ryttere.`;
-  });
-  const importRiders = () => attempt(async () => {
-    const { riders, bad } = parseRiders(text);
-    if (bad.length) throw new Error(`Kan ikke læse denne linje: "${bad[0]}". Skriv den som NAVN;PRIS.`);
-    const r = await run(supabase.rpc('admin_import_riders', { p_season: season.year, p_riders: riders }));
-    await onChange();
-    return `${r.new} nye ryttere, ${r.changed} priser ændret.${r.locked ? ` ${r.locked} priser er uændrede, fordi rytteren allerede er på et hold.` : ''}`;
-  });
   const saveSeason = (e) => {
     e.preventDefault();
     const when = new Date(deadline);
@@ -61,6 +34,7 @@ export default function Admin({ season, riderCount, onChange }) {
 
   return (
     <>
+      <Fejlmeldinger reports={reports} profiles={profiles} onChange={onChange} />
       {message && <p className={message.ok ? 'cf-ok' : 'cf-error'} role="status">{message.text}</p>}
       <form className="cf-panel" onSubmit={saveSeason}>
         <h2>Regler</h2>
@@ -71,10 +45,7 @@ export default function Admin({ season, riderCount, onChange }) {
       </form>
       <div className="cf-panel">
         <h2>Ryttere og priser</h2>
-        <p>Der er {riderCount} ryttere i spillet. Skriv én pr. linje, fx <code>VINGEGAARD Jonas;4160</code>.</p>
-        <button type="button" className="cf-secondary" disabled={busy} onClick={fromSheet}>Hent 2026-point fra jeres Google Sheet</button>
-        <label>Ryttere<textarea rows={10} value={text} onChange={(e) => setText(e.target.value)} /></label>
-        <button type="button" className="cf-primary" disabled={busy || !text.trim()} onClick={importRiders}>Gem ryttere</button>
+        <p>Der er {riderCount} ryttere i spillet. Ryttere, hold og priser hentes fra UCI hver aften frem til deadline.</p>
       </div>
     </>
   );

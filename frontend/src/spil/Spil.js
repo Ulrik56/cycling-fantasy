@@ -7,6 +7,7 @@ import Hold from './Hold';
 import Admin from './Admin';
 import Ryttere from './Ryttere';
 import Profil from './Profil';
+import MeldFejl from './MeldFejl';
 
 const formatDeadline = (iso) => new Date(iso).toLocaleString('da-DK', {
   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen',
@@ -58,6 +59,7 @@ export default function Spil() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('mit');
+  const [report, setReport] = useState(null); // null = lukket, ellers navnet på rytteren ('' = ingen)
   const [, tick] = useState(0);
   const userId = session?.user?.id;
 
@@ -71,14 +73,15 @@ export default function Spil() {
     try {
       const me = await run(supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle());
       if (!me) { setData({ me: null }); return; }
-      const [season, riders, teams, profiles, picks] = await Promise.all([
+      const [season, riders, teams, profiles, picks, reports] = await Promise.all([
         run(supabase.from('seasons').select('*').eq('year', SEASON).single()),
         fetchAllRiders(SEASON),
         run(supabase.from('teams').select('*').eq('season', SEASON).order('name')),
         run(supabase.from('profiles').select('user_id,display_name')),
         run(supabase.from('team_riders').select('team_id,rider_id')),
+        me.is_admin ? run(supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(500)) : [],
       ]);
-      setData({ me, season, riders, teams, profiles, picks });
+      setData({ me, season, riders, teams, profiles, picks, reports });
       setError('');
     } catch (e) { setError(errorText(e)); }
   }, [userId]);
@@ -104,8 +107,9 @@ export default function Spil() {
   else {
     const myTeam = data.teams.find((t) => t.user_id === userId);
     const myPicks = data.picks.filter((p) => p.team_id === myTeam?.id).map((p) => p.rider_id);
+    const openReports = data.reports.filter((r) => !r.resolved_at).length;
     const tabs = [['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['hold', `Deltagere (${data.teams.length})`]];
-    if (data.me.is_admin) tabs.push(['admin', 'Admin']);
+    if (data.me.is_admin) tabs.push(['admin', openReports ? `Admin (${openReports})` : 'Admin']);
     body = (
       <>
         <p className="cf-deadline">{locked ? 'Holdene er låst' : <>Deadline <strong>{formatDeadline(deadline)}</strong></>}</p>
@@ -121,9 +125,10 @@ export default function Spil() {
             team={myTeam} picks={myPicks} locked={locked} onSaved={load} onOpen={openProfile} />
         </div>
         {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}
-        {tab === 'hold' && <Hold {...data} locked={locked} onOpen={openProfile} />}
-        {tab === 'admin' && data.me.is_admin && <Admin season={data.season} riderCount={data.riders.length} onChange={load} />}
-        {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} />}
+        {tab === 'hold' && <div className="cf-col"><Hold {...data} locked={locked} onOpen={openProfile} /></div>}
+        {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} riderCount={data.riders.length} reports={data.reports} profiles={data.profiles} onChange={load} /></div>}
+        {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}
+        {report !== null && <MeldFejl rider={report} onClose={() => setReport(null)} />}
       </>
     );
   }
@@ -132,7 +137,12 @@ export default function Spil() {
     <main className="cf">
       <header>
         <h1>Cykelmanager</h1>
-        {session && <button className="cf-link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Log ud</button>}
+        {session && (
+          <div>
+            {data?.me && <button className="cf-link" onClick={() => setReport('')}>Meld en fejl</button>}
+            <button className="cf-link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Log ud</button>
+          </div>
+        )}
       </header>
       {body}
     </main>

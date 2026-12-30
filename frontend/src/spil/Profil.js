@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SEASON } from './config';
 import { supabase, run, errorText } from './supabase';
 import Flag, { countryName } from '../Flag';
-import { num, teamText } from './Rytter';
+import { NeoPro, num, teamText } from './Rytter';
 import { stageLabel, groupResults, bestResults, rankText, age, dateText, periodText } from './resultater';
 
 function Resultater({ results }) {
@@ -25,7 +25,7 @@ function Resultater({ results }) {
   ));
 }
 
-export default function Profil({ id, rider, onClose }) {
+export default function Profil({ id, rider, onClose, onReport }) {
   const dialog = useRef(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -63,8 +63,8 @@ export default function Profil({ id, rider, onClose }) {
         <div className="cf-profile-top">
           {(data || rider) && <Flag nation={data ? data.nation : rider.nation} />}
           <div>
-            <h2 id="profil-navn">{name}</h2>
-            <p>{rider ? teamText(rider) : data && (team?.team || `Intet hold i ${SEASON} endnu`)}</p>
+            <h2 id="profil-navn">{name}{rider?.neo && <> <NeoPro /></>}</h2>
+            <p>{rider ? teamText(rider) : data && teamText({ registered: Boolean(team), team: team?.team })}</p>
             {data && <p className="cf-muted">{[countryName(data.nation), data.birth_date && `${age(data.birth_date)} år`].filter(Boolean).join(' · ')}</p>}
           </div>
           <button type="button" className="cf-close" aria-label="Luk profil" onClick={onClose}>✕</button>
@@ -100,7 +100,8 @@ export default function Profil({ id, rider, onClose }) {
               </>
             )}
             {results.length > 0 && <><h3>Alle resultater</h3><Resultater results={results} /></>}
-            <p className="cf-muted cf-source">Resultater og point: UCI</p>
+            <p className="cf-muted cf-source">Resultater og point: UCI. Strafpoint fra UCI er trukket fra.</p>
+            <button type="button" className="cf-link" onClick={() => onReport(name)}>Meld en fejl om rytteren</button>
           </>
         )}
       </div>

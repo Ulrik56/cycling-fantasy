@@ -80,7 +80,11 @@ async function ranking(b: Row) {
 }
 
 // Ryttere, UCI har givet to ID'er: ID i trupperne -> ID på ranglisten.
-const SAME: Record<string, string> = { "10089616260": "10148427966" }; // RAMIREZ Mateo
+const SAME: Record<string, string> = {
+  "10089616260": "10148427966", // RAMIREZ Mateo
+  "10147157165": "10009637033", // HONORÉ Mikkel
+  "10149059678": "10106808401", // FLOREZ GARCES Samuel
+};
 
 // Officielle trupper. Kun herrernes WorldTeams (WTT) og ProTeams (PRT).
 async function squads(b: Row) {

@@ -1,17 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase, run, errorText } from './supabase';
-import { RytterKnap, num, searchKey } from './Rytter';
+import Flag from '../Flag';
+import { RytterKnap, num } from './Rytter';
+import { Filtre, useFiltre } from './Filtre';
 
 export default function Holdbygger({ season, riders, team, picks, locked, onSaved, onOpen }) {
   const [chosen, setChosen] = useState(() => new Set(picks));
   const [name, setName] = useState(team?.name || '');
-  const [query, setQuery] = useState('');
-  const [onlyMine, setOnlyMine] = useState(locked);
+  const filtre = useFiltre(riders);
+  const [open, setOpen] = useState(false); // kun på små skærme, hvor holdet er foldet sammen
   const [onlyAffordable, setOnlyAffordable] = useState(false);
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const spent = useMemo(() => riders.reduce((sum, r) => sum + (chosen.has(r.id) ? r.price : 0), 0), [riders, chosen]);
+  const mine = useMemo(() => riders.filter((r) => chosen.has(r.id)), [riders, chosen]); // dyreste først
+  const spent = mine.reduce((sum, r) => sum + r.price, 0);
   const left = season.budget - spent;
   const full = chosen.size >= season.team_size;
   const dirty = !locked && (name.trim() !== (team?.name || '')
@@ -24,10 +27,7 @@ export default function Holdbygger({ season, riders, team, picks, locked, onSave
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const q = searchKey(query.trim());
-  const visible = riders.filter((r) => (!q || searchKey(`${r.name} ${r.team || ''}`).includes(q))
-    && (!onlyMine || chosen.has(r.id))
-    && (!onlyAffordable || chosen.has(r.id) || (r.price <= left && !full)));
+  const visible = filtre.visible.filter((r) => !onlyAffordable || chosen.has(r.id) || (r.price <= left && !full));
 
   const toggle = (id) => {
     setMessage(null);
@@ -48,46 +48,67 @@ export default function Holdbygger({ season, riders, team, picks, locked, onSave
   if (!riders.length) return <div className="cf-panel"><h2>Rytterne er på vej</h2><p>Administratoren har ikke lagt årets ryttere ind endnu.</p></div>;
   if (locked && !team) return <div className="cf-panel"><p>Du nåede ikke at oprette et hold inden deadline.</p></div>;
 
+  if (locked) {
+    return (
+      <>
+        <h2>{team.name}</h2>
+        <ul className="cf-list">
+          {mine.map((r) => <li key={r.id} className="cf-row"><RytterKnap rider={r} onOpen={onOpen} /><span className="cf-price">{num(r.price)}</span></li>)}
+        </ul>
+      </>
+    );
+  }
+
   return (
-    <form onSubmit={save}>
-      {locked ? <h2>{team.name}</h2> : (
-        <label className="cf-teamname">Holdnavn<input value={name} onChange={(e) => { setName(e.target.value); setMessage(null); }} minLength={2} maxLength={40} required /></label>
-      )}
-      {!locked && (
-        <div className="cf-filters">
-          <input type="search" aria-label="Søg rytter eller hold" placeholder="Søg rytter eller hold" value={query} onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} />
-          <button type="button" aria-pressed={onlyMine} onClick={() => setOnlyMine(!onlyMine)}>Valgte</button>
+    <form className="cf-build" onSubmit={save}>
+      <div>
+        <Filtre filtre={filtre}>
           <button type="button" aria-pressed={onlyAffordable} onClick={() => setOnlyAffordable(!onlyAffordable)}>Har råd til</button>
-        </div>
-      )}
-      <ul className="cf-list">
-        {visible.map((r) => {
-          const on = chosen.has(r.id);
-          const blocked = !on && (full || r.price > left);
-          return (
-            <li key={r.id} className="cf-row" data-on={on || undefined} data-blocked={(!locked && blocked) || undefined}>
-              <RytterKnap rider={r} onOpen={onOpen} />
-              {locked ? <span className="cf-price">{num(r.price)}</span> : (
+        </Filtre>
+        <ul className="cf-list">
+          {visible.map((r) => {
+            const on = chosen.has(r.id);
+            const blocked = !on && (full || r.price > left);
+            return (
+              <li key={r.id} className="cf-row" data-on={on || undefined} data-blocked={blocked || undefined}>
+                <RytterKnap rider={r} onOpen={onOpen} />
                 <button type="button" className="cf-pick" aria-pressed={on} aria-label={`Vælg ${r.name}, ${num(r.price)} point`} disabled={blocked} onClick={() => toggle(r.id)}>
                   <span className="cf-price">{num(r.price)}</span>
                   <span className="cf-mark" aria-hidden="true">{on ? '✓' : '+'}</span>
                 </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {!visible.length && <p className="cf-wait">Ingen ryttere passer til dit valg.</p>}
-      <div className="cf-bar">
+              </li>
+            );
+          })}
+        </ul>
+        {!visible.length && <p className="cf-wait">Ingen ryttere passer til dit valg.</p>}
+      </div>
+
+      <aside className="cf-side" aria-label="Dit hold" data-open={open || undefined}>
         <div className="cf-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (spent / season.budget) * 100)}%` }} /></div>
+        <div className="cf-side-team" id="dit-hold">
+          <label className="cf-teamname">Holdnavn<input value={name} onChange={(e) => { setName(e.target.value); setMessage(null); }} minLength={2} maxLength={40} required
+            onInvalid={() => setOpen(true)} /></label>
+          {mine.length ? (
+            <ol>
+              {mine.map((r) => (
+                <li key={r.id}>
+                  <Flag nation={r.nation} />
+                  <button type="button" className="cf-side-name" disabled={!r.cyclist_id} onClick={() => onOpen(r.cyclist_id)}>{r.name}</button>
+                  <span className="cf-price">{num(r.price)}</span>
+                  <button type="button" className="cf-remove" aria-label={`Fjern ${r.name}`} onClick={() => toggle(r.id)}>✕</button>
+                </li>
+              ))}
+            </ol>
+          ) : <p className="cf-muted">Tryk på + ud for en rytter for at sætte ham på holdet.</p>}
+        </div>
         {message && <p className={message.ok ? 'cf-ok' : 'cf-error'} role="status">{message.text}</p>}
         <div className="cf-barrow">
           <div><strong>{num(left)}</strong><small>point tilbage</small></div>
           <div><strong>{chosen.size}/{season.team_size}</strong><small>ryttere</small></div>
-          {!locked && <button className="cf-primary" disabled={busy || !dirty}>{busy ? 'Gemmer…' : dirty ? (full ? 'Gem hold' : 'Gem kladde') : 'Gemt'}</button>}
+          <button type="button" className="cf-secondary cf-toggle" aria-expanded={open} aria-controls="dit-hold" onClick={() => setOpen(!open)}>{open ? 'Skjul' : 'Se hold'}</button>
+          <button className="cf-primary" disabled={busy || !dirty}>{busy ? 'Gemmer…' : dirty ? (full ? 'Gem hold' : 'Gem kladde') : 'Gemt'}</button>
         </div>
-      </div>
+      </aside>
     </form>
   );
 }

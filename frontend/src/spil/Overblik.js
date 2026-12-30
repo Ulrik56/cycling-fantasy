@@ -22,29 +22,32 @@ function Loeb({ race, today, mine, onOpen }) {
   const next = now || race.days.find((d) => d.day > today) || race.days[0];
   return (
     <li className="cf-event" data-today={now ? true : undefined}>
-      <div className="cf-event-top">
-        <a href={race.url} target="_blank" rel="noreferrer">{race.name}</a>
-        <span>{periodText(race.from, race.to)}</span>
-      </div>
-      {(now || next.tv.length > 0) && (
-        <p>{now && <strong>I dag{now.stage && `: ${now.stage}`}</strong>}{now && next.tv.length > 0 && ' · '}{next.tv.length > 0 && <>TV: {next.tv.join(', ')}</>}</p>
-      )}
-      {race.count > 0 && (
-        <div className="cf-danes">
-          <Flag nation="DEN" />
-          {race.danes.length === 0 ? <span>{race.count === 1 ? '1 dansker' : `${race.count} danskere`} til start</span> : (
-            <ul>
-              {race.danes.map((d) => (
-                <li key={d.name}>
-                  {d.id ? <button type="button" className="cf-link" onClick={() => onOpen(d.id)}>{d.name}</button> : d.name}
-                  {mine.has(d.id) && <span className="cf-mine">Dit hold</span>}
-                </li>
-              ))}
-              {race.count > race.danes.length && <li>+ {race.count - race.danes.length}</li>}
-            </ul>
-          )}
+      {race.country ? <Flag nation={race.country} /> : <span />}
+      <div>
+        <div className="cf-event-top">
+          <a href={race.url} target="_blank" rel="noreferrer">{race.name}</a>
+          <span>{periodText(race.from, race.to)}</span>
         </div>
-      )}
+        {(now || next.tv.length > 0) && (
+          <p>{now && <strong>I dag{now.stage && `: ${now.stage}`}</strong>}{now && next.tv.length > 0 && ' · '}{next.tv.length > 0 && <>TV: {next.tv.join(', ')}</>}</p>
+        )}
+        {race.count > 0 && (
+          <div className="cf-danes">
+            <Flag nation="DEN" />
+            {race.danes.length === 0 ? <span>{race.count === 1 ? '1 dansker' : `${race.count} danskere`} til start</span> : (
+              <ul>
+                {race.danes.map((d) => (
+                  <li key={d.name}>
+                    {d.id ? <button type="button" className="cf-link" onClick={() => onOpen(d.id)}>{d.name}</button> : d.name}
+                    {mine.has(d.id) && <span className="cf-mine">Dit hold</span>}
+                  </li>
+                ))}
+                {race.count > race.danes.length && <li>+ {race.count - race.danes.length}</li>}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
     </li>
   );
 }
@@ -74,7 +77,7 @@ export default function Overblik({ riders, myPicks, onOpen }) {
         {content && !shown.length && <p>Der er ingen kommende løb lige nu.</p>}
         <ul className="cf-events">{shown.map((r) => <Loeb key={`${r.url} ${r.name}`} race={r} today={today} mine={mine} onOpen={onOpen} />)}</ul>
         {(more > 0 || all) && <button type="button" className="cf-link" onClick={() => setAll(!all)}>{all ? 'Vis færre' : `Vis ${more} løb mere`}</button>}
-        <p className="cf-muted"><small>Løb, TV og danskere til start er fra <a href="https://cykelkalenderen.dk" target="_blank" rel="noreferrer">cykelkalenderen.dk</a>.</small></p>
+        <p className="cf-muted"><small>Løb, TV og danskere til start er fra <a href="https://cykelkalenderen.dk" target="_blank" rel="noreferrer">cykelkalenderen.dk</a>. Land er fra UCI.</small></p>
       </section>
       <div>
         <Citat />

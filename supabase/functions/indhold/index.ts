@@ -1,7 +1,7 @@
 // Henter kommende løb med danskere (cykelkalenderen.dk) og nyeste podcastafsnit til fanen Overblik.
 // Kaldes kun fra databasen (private.call_indhold). Siger en side nej, stopper vi og beholder de gamle data.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { calendar, danes, Dane, episode } from "./parse.ts";
+import { calendar, country, danes, Dane, episode } from "./parse.ts";
 
 const SITE = "https://cykelkalenderen.dk";
 const DAYS_AHEAD = 10; // startlister hentes kun for løb inden for så mange dage
@@ -39,6 +39,16 @@ async function firstItem(url: string) {
   return xml;
 }
 
+// Løb og land: UCI's kommende kalender, vores egne løb og det, vi fandt sidst. Mangler UCI, klarer vi os med resten.
+async function countries(): Promise<[string, string][]> {
+  const known: [string, string][] = await rpc("race_countries");
+  try {
+    const { items } = await (await open("https://www.uci.org/api/calendar/upcoming?discipline=ROA")).json();
+    for (const month of items) for (const day of month.items) for (const r of day.items) if (r.name && r.country) known.push([r.name, r.country]);
+  } catch (e) { console.warn(`UCI's kalender: ${e}`); }
+  return known;
+}
+
 async function races(months?: string[]) {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
   const [y, m] = today.split("-").map(Number);
@@ -50,6 +60,7 @@ async function races(months?: string[]) {
   const from = months ? days[0].day : today;
   const limit = new Date(Date.parse(from) + DAYS_AHEAD * 86400_000).toISOString().slice(0, 10);
   const known = await rpc("danish_cyclists");
+  const lands = await countries();
   const list = [];
   for (const race of new Set(days.map((d) => d.race))) {
     const own = days.filter((d) => d.race === race).sort((a, b) => a.day.localeCompare(b.day));
@@ -65,7 +76,7 @@ async function races(months?: string[]) {
         if (more.length > names.length) names = more;
       }
     }
-    list.push({ name: own[0].name, url: SITE + near.path, from: own[0].day, to: last.day, count: Math.max(count, names.length), danes: names,
+    list.push({ name: own[0].name, country: country(own[0].name, lands), url: SITE + near.path, from: own[0].day, to: last.day, count: Math.max(count, names.length), danes: names,
       days: own.map((d) => ({ day: d.day, stage: d.stage, tv: d.tv })) });
   }
   return list.sort((a, b) => a.from.localeCompare(b.from));

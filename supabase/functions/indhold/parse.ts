@@ -53,6 +53,13 @@ export function danes(html: string, known: { id: number; name: string }[]): Dane
     ...[...html.matchAll(/<li>\s*(\d+ [^<]+)<\/li>/g)].map((m) => m[1]),
     ...[...html.matchAll(/ck-race27-rider-name">\s*<strong>([^<]+)<\/strong>/g)].map((m) => m[1]),
   ];
+  // Nye startlister fra januar 2027: én linje pr. rytter, og danskerne samlet i en boks for sig (sl-dk).
+  const danishBox = /class="[^"]*\bsl-dk\b[^"]*"([\s\S]*?)(?:<details|class="[^"]*\bsl-full\b|<\/section>)/.exec(html)?.[1] ?? "";
+  for (const line of html.split(/class="[^"]*\bsl-line\b/).slice(1)) {
+    const name = /\bsl-name\b[^>]*>\s*(?:<a[^>]*>)?\s*([^<]+)/.exec(line)?.[1];
+    if (!name || /\bis-out\b/.test(line)) continue;
+    (danishBox.includes(name) || /fi-dk|dk\.png|>\s*(?:DK|DEN)\s*</.test(line) ? flagged : others).push(name);
+  }
   const out = new Map<string, Dane>();
   const add = (raw: string, isDane: boolean) => {
     const name = text(raw).replace(/^\d+\s+/, "");
@@ -72,4 +79,30 @@ export function episode(xml: string) {
   const date = new Date(text(/<pubDate>([\s\S]*?)<\/pubDate>/.exec(item ?? "")?.[1] ?? ""));
   if (!title || isNaN(date.getTime())) throw new Error("Intet afsnit i feedet");
   return { title, date: date.toISOString() };
+}
+
+// Hvilket land køres løbet i? Cykelkalenderen skriver kun byen, så vi finder det samme løb i UCI's lister.
+// Er vi i tvivl, svarer vi ingenting, for et forkert flag er værre end intet flag.
+const FILLER = new Set(["men", "women", "elite", "the", "de", "la", "le", "el", "a", "of", "di", "du", "des", "del", "en", "d", "l", "i", "s"]);
+// Ord, som mange løb har til fælles, tæller næsten ikke.
+const COMMON = new Set(["grand", "gran", "gp", "prix", "premi", "premio", "tour", "giro", "vuelta", "volta", "ronde", "trofeo", "coppa", "cup",
+  "classic", "classica", "clasica", "clasico", "classique", "race", "road", "cycling", "cycliste", "ciclista", "bicicleta", "memorial", "international", "internacional"]);
+const words = (s: string) => new Set(key(s).filter((w) => !FILLER.has(w)));
+const weight = (list: Iterable<string>) => [...list].reduce((n, w) => n + (COMMON.has(w) ? 0.2 : 1), 0);
+// Løb, der hedder noget andet hos UCI eller mangler.
+const KNOWN: [RegExp, string][] = [[/^MEX Tour/, "MEX"], [/^Clásica de la República/, "MEX"], [/Canarias/, "ESP"]];
+export function country(name: string, races: [string, string][]): string | null {
+  if (/^DM\b/.test(name)) return "DEN";
+  if (/^(EM|VM)\b|championship/i.test(name)) return null; // skifter land hvert år
+  for (const [pattern, land] of KNOWN) if (pattern.test(name)) return land;
+  const own = words(name);
+  let best = 0;
+  let found = new Set<string>();
+  for (const [other, land] of races) {
+    const w = words(other);
+    const same = weight([...own].filter((x) => w.has(x)));
+    const score = same / weight(new Set([...own, ...w]));
+    if (score > best) { best = score; found = new Set([land]); } else if (score === best && score > 0) found.add(land);
+  }
+  return best >= 0.4 && found.size === 1 ? [...found][0] : null;
 }

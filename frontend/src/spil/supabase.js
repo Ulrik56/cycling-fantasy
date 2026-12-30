@@ -31,6 +31,10 @@ export const fetchAllRiders = (season) => fetchAll(() => supabase.from('riders')
   .select('id,name,price,cyclist_id,team,nation,neo,registered').eq('season', season)
   .order('price', { ascending: false }).order('id'));
 
+// Efter deadline: alle holds ryttere
+export const fetchAllPicks = () => fetchAll(() => supabase.from('team_riders')
+  .select('team_id,rider_id').order('team_id').order('rider_id'));
+
 export const errorText = (e) => {
   switch (e?.code) {
     case 'over_email_send_rate_limit': return 'Der er sendt for mange mails lige nu. Vent lidt, og prøv igen.';

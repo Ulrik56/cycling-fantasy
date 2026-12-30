@@ -142,3 +142,15 @@ summary.cf-team { cursor: pointer; }
 .cf-password small { margin-bottom: 1rem; }
 .cf-choices { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .5rem; }
 .cf-dialog .cf-panel { max-width: none; margin: 0; padding: 0; background: none; }
+
+/* Stilling */
+.cf-stand, .cf-standhead { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 3.25rem 5rem; gap: .4rem; align-items: center; padding: .5rem; }
+.cf-stand { min-height: 60px; cursor: pointer; }
+.cf-standhead { align-items: end; padding-bottom: .35rem; border-bottom: 1px solid #334155; color: #b6c2d6; font-size: .95rem; line-height: 1.1; }
+.cf-stand > :nth-child(n+3), .cf-standhead > :nth-child(n+3), .cf-standteam > li > :nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.cf-stand > strong { font-size: 1.2rem; }
+.cf-stand .cf-rank { font-size: 1.25rem; font-weight: 700; }
+.cf-list > li[data-me] { background: #18233d; box-shadow: inset 3px 0 #facc15; }
+.cf-standteam { list-style: none; margin: 0 0 .75rem; padding: 0; }
+.cf-standteam > li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 3.25rem 5rem; gap: .4rem; align-items: center; padding: .15rem .5rem; border-top: 1px solid #26334f; }
+.cf .cf-standteam .cf-link { min-height: 40px; padding: 0; color: #fff; font-weight: 600; text-align: left; white-space: normal; }

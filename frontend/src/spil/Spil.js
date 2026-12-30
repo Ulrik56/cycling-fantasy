@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { SEASON } from './config';
-import { supabase, run, fetchAllRiders, errorText, openedAsRecovery } from './supabase';
+import { supabase, run, fetchAllRiders, fetchAllPicks, errorText, openedAsRecovery } from './supabase';
 import Login, { NyAdgangskode, SkiftAdgangskode } from './Login';
 import Holdbygger from './Holdbygger';
 import Hold from './Hold';
+import Stilling from './Stilling';
 import Admin from './Admin';
 import Ryttere from './Ryttere';
 import Profil from './Profil';
@@ -59,7 +60,7 @@ export default function Spil() {
   const [newPassword, setNewPassword] = useState(openedAsRecovery ? 'nulstil' : null); // null, 'nulstil' eller 'skift'
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('mit');
+  const [chosenTab, setTab] = useState(null); // null = ikke valgt endnu
   const [report, setReport] = useState(null); // null = lukket, ellers navnet på rytteren ('' = ingen)
   const [, tick] = useState(0);
   const userId = session?.user?.id;
@@ -83,7 +84,7 @@ export default function Spil() {
         fetchAllRiders(SEASON),
         run(supabase.from('teams').select('*').eq('season', SEASON).order('name')),
         run(supabase.from('profiles').select('user_id,display_name')),
-        run(supabase.from('team_riders').select('team_id,rider_id')),
+        fetchAllPicks(),
         me.is_admin ? run(supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(500)) : [],
       ]);
       setData({ me, season, riders, teams, profiles, picks, reports });
@@ -91,7 +92,7 @@ export default function Spil() {
     } catch (e) { setError(errorText(e)); }
   }, [userId]);
 
-  useEffect(() => { setData(null); setTab('mit'); load(); }, [load]);
+  useEffect(() => { setData(null); setTab(null); load(); }, [load]);
 
   // Lås skærmen, når deadline passerer, mens siden er åben
   const deadline = data?.season?.deadline;
@@ -114,8 +115,12 @@ export default function Spil() {
     const myTeam = data.teams.find((t) => t.user_id === userId);
     const myPicks = data.picks.filter((p) => p.team_id === myTeam?.id).map((p) => p.rider_id);
     const openReports = data.reports.filter((r) => !r.resolved_at).length;
-    const tabs = [['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['hold', `Deltagere (${data.teams.length})`]];
+    // Efter deadline viser stillingen alle hold, så listen over deltagere er overflødig.
+    const tabs = locked
+      ? [['stilling', 'Stilling'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere']]
+      : [['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['hold', `Deltagere (${data.teams.length})`]];
     if (data.me.is_admin) tabs.push(['admin', openReports ? `Admin (${openReports})` : 'Admin']);
+    const tab = tabs.some(([id]) => id === chosenTab) ? chosenTab : tabs[0][0];
     body = (
       <>
         <p className="cf-deadline">{locked ? 'Holdene er låst' : <>Deadline <strong>{formatDeadline(deadline)}</strong></>}</p>
@@ -131,7 +136,8 @@ export default function Spil() {
             team={myTeam} picks={myPicks} locked={locked} onSaved={load} onOpen={openProfile} />
         </div>
         {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}
-        {tab === 'hold' && <div className="cf-col"><Hold {...data} locked={locked} onOpen={openProfile} /></div>}
+        {tab === 'stilling' && <div className="cf-col"><Stilling {...data} locked={locked} userId={userId} onOpen={openProfile} /></div>}
+        {tab === 'hold' && <div className="cf-col"><Hold teams={data.teams} profiles={data.profiles} /></div>}
         {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} riderCount={data.riders.length} reports={data.reports} profiles={data.profiles} onChange={load} /></div>}
         {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}
         {newPassword === 'skift' && <SkiftAdgangskode email={session.user.email} onClose={() => setNewPassword(null)} />}

@@ -1,6 +1,11 @@
 -- Spillet omfatter alle, der ikke er stoppet, og som enten
 --   er på et WorldTeam eller ProTeam i sæsonen, var det året før, eller scorede mindst 100 UCI-point året før.
 -- Stoppede ryttere: cyclists.retired_on, udfyldt fra Ulriks liste (private.retired) ved fødselsdato og navn.
+-- Ulriks liste over stoppede ryttere.
+create table if not exists private.retired (name text, birth_date date, retired_on date, primary key (name, birth_date));
+alter table private.retired enable row level security;
+alter table public.cyclists add column if not exists retired_on date;
+
 alter table public.riders
   add column team text, add column nation text,
   add column neo boolean not null default false,

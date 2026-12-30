@@ -147,12 +147,12 @@ export default function Spil() {
         {session && (
           <div>
             {data?.me && <button className="cf-link" onClick={() => setReport('')}>Meld en fejl</button>}
+            {data?.me && <button className="cf-link" onClick={() => setNewPassword('skift')}>Skift adgangskode</button>}
             <button className="cf-link" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Log ud</button>
           </div>
         )}
       </header>
       {body}
-      {data?.me && !newPassword && <footer><button className="cf-link" onClick={() => setNewPassword('skift')}>Skift adgangskode</button></footer>}
     </main>
   );
 }

@@ -23,19 +23,10 @@ const fetchAll = async (query) => {
   }
 };
 
-// Ryttere med pris og det hold, de kører for i sæsonen.
-export const fetchAllRiders = async (season) => {
-  const [riders, squads] = await Promise.all([
-    fetchAll(() => supabase.from('riders').select('id,name,price,cyclist_id').eq('season', season)
-      .order('price', { ascending: false }).order('id')),
-    fetchAll(() => supabase.from('squads').select('cyclist_id,team_name,neo,nation').eq('season', season).order('cyclist_id')),
-  ]);
-  const byCyclist = new Map(squads.map((s) => [s.cyclist_id, s]));
-  return riders.map((r) => {
-    const s = byCyclist.get(r.cyclist_id);
-    return { ...r, team: s?.team_name || '', neo: Boolean(s?.neo), nation: s?.nation };
-  });
-};
+// Ryttere med pris, hold og nation. registered = false: holdet er fra året før.
+export const fetchAllRiders = (season) => fetchAll(() => supabase.from('riders')
+  .select('id,name,price,cyclist_id,team,nation,neo,registered').eq('season', season)
+  .order('price', { ascending: false }).order('id'));
 
 export const errorText = (e) => {
   switch (e?.code) {

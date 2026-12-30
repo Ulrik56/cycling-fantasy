@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SEASON } from './config';
 import { supabase, run, errorText } from './supabase';
 import Flag, { countryName } from '../Flag';
-import { num } from './Rytter';
+import { num, teamText } from './Rytter';
 import { stageLabel, groupResults, bestResults, rankText, age, dateText, periodText } from './resultater';
 
 function Resultater({ results }) {
@@ -64,7 +64,7 @@ export default function Profil({ id, rider, onClose }) {
           {(data || rider) && <Flag nation={data ? data.nation : rider.nation} />}
           <div>
             <h2 id="profil-navn">{name}</h2>
-            <p>{team?.team || rider?.team || (data && `Ikke på et hold i ${SEASON} endnu`)}{team?.neo && ' · ny professionel'}</p>
+            <p>{rider ? teamText(rider) : data && (team?.team || `Intet hold i ${SEASON} endnu`)}</p>
             {data && <p className="cf-muted">{[countryName(data.nation), data.birth_date && `${age(data.birth_date)} år`].filter(Boolean).join(' · ')}</p>}
           </div>
           <button type="button" className="cf-close" aria-label="Luk profil" onClick={onClose}>✕</button>

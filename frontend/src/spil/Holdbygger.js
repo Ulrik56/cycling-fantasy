@@ -25,7 +25,7 @@ export default function Holdbygger({ season, riders, team, picks, locked, onSave
   }, [dirty]);
 
   const q = searchKey(query.trim());
-  const visible = riders.filter((r) => (!q || searchKey(`${r.name} ${r.team}`).includes(q))
+  const visible = riders.filter((r) => (!q || searchKey(`${r.name} ${r.team || ''}`).includes(q))
     && (!onlyMine || chosen.has(r.id))
     && (!onlyAffordable || chosen.has(r.id) || (r.price <= left && !full)));
 

@@ -79,6 +79,9 @@ async function ranking(b: Row) {
   return { moment, date, found: list.length, saved, sanctions };
 }
 
+// Ryttere, UCI har givet to ID'er: ID i trupperne -> ID på ranglisten.
+const SAME: Record<string, string> = { "10089616260": "10148427966" }; // RAMIREZ Mateo
+
 // Officielle trupper. Kun herrernes WorldTeams (WTT) og ProTeams (PRT).
 async function squads(b: Row) {
   const r = await fetch(`https://uci-teams.tech.uci.ch/api/team-directory/seasons/${Number(b.year)}`, {
@@ -89,7 +92,7 @@ async function squads(b: Row) {
   const data = await r.json();
   const rows = data.riders.filter((x: Row) => x.disciplineId === ROAD && ["WTT", "PRT"].includes(x.teamType))
     .map((x: Row) => ({
-      uci_id: x.uciId, name: clean(`${x.lastName} ${x.firstName}`), birth_date: x.dateOfBirth,
+      uci_id: SAME[x.uciId] ?? x.uciId, name: clean(`${x.lastName} ${x.firstName}`), birth_date: x.dateOfBirth,
       nation: x.nationality, team_code: x.teamCode, team_name: clean(x.teamName), team_type: x.teamType, neo: !!x.neo,
     }));
   if (rows.length < 500) throw new Error(`Trupper: kun ${rows.length} ryttere`);

@@ -2,20 +2,22 @@ import React, { useMemo, useState } from 'react';
 import { RytterKnap, num, searchKey } from './Rytter';
 
 const STEP = 100;
+const NONE = '-';
 
 export default function Ryttere({ riders, onOpen }) {
   const [query, setQuery] = useState('');
   const [team, setTeam] = useState('');
   const [shown, setShown] = useState(STEP);
-  const teams = useMemo(() => [...new Set(riders.map((r) => r.team).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'da')), [riders]);
+  const teams = useMemo(() => [...new Set(riders.filter((r) => r.registered && r.team).map((r) => r.team))].sort((a, b) => a.localeCompare(b, 'da')), [riders]);
   const q = searchKey(query.trim());
-  const visible = riders.filter((r) => (!q || searchKey(r.name).includes(q)) && (!team || r.team === team));
+  const visible = riders.filter((r) => (!q || searchKey(r.name).includes(q)) && (!team || (team === NONE ? !r.registered : r.registered && r.team === team)));
   return (
     <>
       <div className="cf-filters">
         <input type="search" aria-label="Søg rytter" placeholder="Søg rytter" value={query} onChange={(e) => { setQuery(e.target.value); setShown(STEP); }} />
         <select aria-label="Hold" value={team} onChange={(e) => { setTeam(e.target.value); setShown(STEP); }}>
           <option value="">Alle hold</option>
+          <option value={NONE}>Ikke på et 2027-hold endnu</option>
           {teams.map((t) => <option key={t}>{t}</option>)}
         </select>
       </div>

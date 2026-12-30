@@ -183,3 +183,20 @@ summary.cf-team { cursor: pointer; }
 
 .cf-test { margin: 0; padding: .4rem 1rem; background: #facc15; color: #0f172a; font: 700 1rem Rajdhani, sans-serif; text-align: center; }
 .cf-robot:not(:empty) { margin-bottom: .75rem; }
+
+/* Ligaer */
+.cf-invited { max-width: 26rem; margin: 1rem auto -1rem; padding: .75rem 1rem; border-radius: 8px; background: #facc15; color: #0f172a; font-weight: 700; }
+.cf p.cf-invited { margin: 1rem auto -1rem; }
+.cf-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-top: 1rem; }
+.cf-code strong { display: block; font: 400 2rem/1.1 'Bebas Neue', sans-serif; letter-spacing: 3px; user-select: all; }
+.cf .cf-code p { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
+.cf .cf-back { padding: 0; }
+.cf-leagues button { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 60px; padding: .5rem; background: none; border: 0; color: #fff; text-align: left; font-size: 1.125rem; }
+.cf-leagues button > span:last-child { text-decoration: underline; }
+.cf .cf-two { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.cf-two h3 { margin-top: 0; }
+.cf .cf-danger { min-height: 40px; padding: .25rem 1rem; border: 0; border-radius: 8px; background: #fecaca; color: #7f1d1d; }
+.cf-ask { display: flex; gap: .25rem; }
+.cf-leave { margin-top: 1.5rem; }
+.cf-leave .cf-link { padding-left: 0; }
+@media (min-width: 40rem) { .cf .cf-two { grid-template-columns: 1fr 1fr; align-items: start; } }

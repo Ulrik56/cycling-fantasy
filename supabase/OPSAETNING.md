@@ -50,3 +50,7 @@ Det private arkiv `Ulrik56/cykelmanager-backup` henter hele databasen hver sjett
 - Headere (CSP m.m.) står i `frontend/vercel.json`. Bruger siden en ny ekstern tjeneste, skal den tilføjes der.
 - Robotfilter: Cloudflare Turnstile, widget "Cykelmanager". Den hemmelige nøgle står kun i Supabase under Authentication > Attack Protection.
 - Adgangskoder: mindst 8 tegn, både på siden og i Supabase.
+
+## Private ligaer (`13_ligaer.sql`)
+
+En liga er et udsnit af den fælles stilling. Man kommer med via kode eller link (`/#liga-KODE`). Kun ligaens deltagere kan se den. Når `13_ligaer.sql` køres på live, skal `public.leagues` og `public.league_members` også med i `TABLES` i `cykelmanager-backup/backup.py`, lige efter `public.team_riders`.

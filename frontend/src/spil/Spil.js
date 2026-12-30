@@ -6,6 +6,8 @@ import Holdbygger from './Holdbygger';
 import Hold from './Hold';
 import Overblik from './Overblik';
 import Stilling from './Stilling';
+import Ligaer from './Ligaer';
+import { takeInvite, saveInvite } from './invitation';
 import Admin from './Admin';
 import Ryttere from './Ryttere';
 import Profil from './Profil';
@@ -62,6 +64,8 @@ export default function Spil() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [chosenTab, setTab] = useState(null); // null = ikke valgt endnu
+  const [invite, setInviteState] = useState(takeInvite); // koden til en liga, man er inviteret til
+  const setInvite = useCallback((code) => { saveInvite(code); setInviteState(code); setTab('ligaer'); }, []);
   const [report, setReport] = useState(null); // null = lukket, ellers navnet på rytteren ('' = ingen)
   const [, tick] = useState(0);
   const userId = session?.user?.id;
@@ -75,20 +79,29 @@ export default function Spil() {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Et invitationslink kan også åbnes, mens siden allerede er åben.
+  useEffect(() => {
+    const update = () => { const code = takeInvite(); if (code) setInvite(code); };
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, [setInvite]);
+
   const load = useCallback(async () => {
     if (!userId) return;
     try {
       const me = await run(supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle());
       if (!me) { setData({ me: null }); return; }
-      const [season, riders, teams, profiles, picks, reports] = await Promise.all([
+      const [season, riders, teams, profiles, picks, leagues, leagueMembers, reports] = await Promise.all([
         run(supabase.from('seasons').select('*').eq('year', SEASON).single()),
         fetchAllRiders(SEASON),
         run(supabase.from('teams').select('*').eq('season', SEASON).order('name')),
         run(supabase.from('profiles').select('user_id,display_name')),
         fetchAllPicks(),
+        run(supabase.from('leagues').select('id,name,code,owner').eq('season', SEASON).order('name')),
+        run(supabase.from('league_members').select('league_id,user_id')),
         me.is_admin ? run(supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(500)) : [],
       ]);
-      setData({ me, season, riders, teams, profiles, picks, reports });
+      setData({ me, season, riders, teams, profiles, picks, leagues, leagueMembers, reports });
       setError('');
     } catch (e) { setError(errorText(e)); }
   }, [userId]);
@@ -107,7 +120,7 @@ export default function Spil() {
 
   let body;
   if (session === undefined) body = <p className="cf-wait">Henter…</p>;
-  else if (!session) body = <Login />;
+  else if (!session) body = <>{invite && <p className="cf-invited">Du er inviteret til en privat liga. Log ind, eller opret dig, så kommer du med.</p>}<Login /></>;
   else if (newPassword === 'nulstil') body = <NyAdgangskode email={session.user.email} onDone={() => setNewPassword(null)} />;
   else if (error && !data) body = <div className="cf-panel cf-narrow"><p className="cf-error" role="alert">{error}</p><button className="cf-primary" onClick={load}>Prøv igen</button></div>;
   else if (!data) body = <p className="cf-wait">Henter…</p>;
@@ -118,10 +131,10 @@ export default function Spil() {
     const openReports = data.reports.filter((r) => !r.resolved_at).length;
     // Efter deadline viser stillingen alle hold, så listen over deltagere er overflødig.
     const tabs = locked
-      ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere']]
-      : [['overblik', 'Overblik'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['hold', `Deltagere (${data.teams.length})`]];
+      ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['ligaer', 'Ligaer'], ['ryttere', 'Ryttere']]
+      : [['overblik', 'Overblik'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['ligaer', 'Ligaer'], ['hold', `Deltagere (${data.teams.length})`]];
     if (data.me.is_admin) tabs.push(['admin', openReports ? `Admin (${openReports})` : 'Admin']);
-    const tab = tabs.some(([id]) => id === chosenTab) ? chosenTab : tabs[0][0];
+    const tab = tabs.some(([id]) => id === chosenTab) ? chosenTab : invite ? 'ligaer' : tabs[0][0];
     body = (
       <>
         <p className="cf-deadline">{locked ? 'Holdene er låst' : <>Deadline <strong>{formatDeadline(deadline)}</strong></>}</p>
@@ -139,6 +152,7 @@ export default function Spil() {
         {tab === 'overblik' && <Overblik riders={data.riders} myPicks={myPicks} onOpen={openProfile} />}
         {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}
         {tab === 'stilling' && <div className="cf-col"><Stilling {...data} locked={locked} userId={userId} onOpen={openProfile} /></div>}
+        {tab === 'ligaer' && <div className="cf-col"><Ligaer data={data} locked={locked} userId={userId} invite={invite} onInvite={setInvite} onOpen={openProfile} onChange={load} /></div>}
         {tab === 'hold' && <div className="cf-col"><Hold teams={data.teams} profiles={data.profiles} /></div>}
         {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} riderCount={data.riders.length} reports={data.reports} profiles={data.profiles} onChange={load} /></div>}
         {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}

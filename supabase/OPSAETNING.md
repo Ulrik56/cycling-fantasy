@@ -54,3 +54,11 @@ Det private arkiv `Ulrik56/cykelmanager-backup` henter hele databasen hver sjett
 ## Private ligaer (`13_ligaer.sql`)
 
 En liga er et udsnit af den fælles stilling. Man kommer med via kode eller link (`/#liga-KODE`). Kun ligaens deltagere kan se den. Når `13_ligaer.sql` køres på live, skal `public.leagues` og `public.league_members` også med i `TABLES` i `cykelmanager-backup/backup.py`, lige efter `public.team_riders`.
+
+## Transfervinduer (`14_transfervinduer.sql`)
+
+- Tre vinduer på 7 dage før Giro, Tour og Vuelta. Datoerne kan ændres under Admin.
+- Værdi = pris (2026-point) + point i sæsonen. Salg giver 95 %, køb koster 100 %. Højst 3 ud og 3 ind pr. vindue, og fuldt hold efter hvert skift.
+- Skift er bindende, gælder straks og er synlige for alle. Holdets score er altid de nuværende rytteres point i hele sæsonen.
+- Saldoen gemmes ikke. Den regnes ud af budget, hold og skift (`private.team_cash`).
+- Når filen køres på live, skal `public.transfer_windows` og `public.transfers` med i `cykelmanager-backup/backup.py`, lige efter `public.team_riders`.

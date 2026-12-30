@@ -35,6 +35,9 @@ export const fetchAllRiders = (season) => fetchAll(() => supabase.from('riders')
 export const fetchAllPicks = () => fetchAll(() => supabase.from('team_riders')
   .select('team_id,rider_id').order('team_id').order('rider_id'));
 
+export const fetchAllTransfers = () => fetchAll(() => supabase.from('transfers')
+  .select('id,window_id,team_id,rider_id,kind,value,created_at').order('id', { ascending: false }));
+
 export const errorText = (e) => {
   switch (e?.code) {
     case 'over_email_send_rate_limit': return 'Der er sendt for mange mails lige nu. Vent lidt, og prøv igen.';

@@ -200,3 +200,31 @@ summary.cf-team { cursor: pointer; }
 .cf-leave { margin-top: 1.5rem; }
 .cf-leave .cf-link { padding-left: 0; }
 @media (min-width: 40rem) { .cf .cf-two { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* Transfer */
+.cf-rules { margin: 1rem 0; }
+.cf-rules summary { min-height: 44px; padding: .5rem 0; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.cf-rules ul { margin: 0; padding-left: 1.25rem; }
+.cf-rules li { margin-bottom: .4rem; max-width: 44rem; }
+.cf-windows { max-width: 44rem; }
+.cf-sides { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: .75rem; border: 1px solid #64748b; border-radius: 8px; overflow: hidden; }
+.cf .cf-sides button { min-height: 48px; background: none; border: 0; color: #fff; }
+.cf .cf-sides button[aria-pressed='true'] { background: #facc15; color: #0f172a; }
+.cf-value { text-align: right; font-variant-numeric: tabular-nums; }
+.cf-value strong { font-size: 1.125rem; }
+.cf-sum { margin: 0 0 .75rem; }
+.cf-sum > div { display: flex; align-items: center; gap: .6rem; min-height: 40px; border-top: 1px solid #26334f; }
+.cf-sum dt { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
+.cf-sum dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-total { font-weight: 700; }
+.cf-out, .cf-in { display: inline-block; min-width: 2.1rem; margin-right: .5rem; padding: .05rem .3rem; border-radius: 4px; color: #0f172a; font-size: .85rem; text-align: center; }
+.cf-out { background: #fecaca; }
+.cf-in { background: #86efac; }
+.cf-moves { list-style: none; max-width: 44rem; margin: 0; padding: 0; }
+.cf-moves li { padding: .6rem 0; border-top: 1px solid #26334f; }
+.cf .cf-moves p { margin: .25rem 0 0; }
+.cf .cf-moves .cf-link { min-height: 32px; padding: 0; color: #fff; white-space: normal; text-align: left; }
+.cf-moves small { display: inline; }
+.cf-window + .cf-window { margin-top: 1.5rem; }
+@media (min-width: 40rem) { .cf-value { min-width: 6rem; } }
+@media (max-width: 26rem) { .cf .cf-pick:has(.cf-value) { gap: .4rem; min-width: 0; padding-right: .25rem; } .cf-value small { font-size: .8rem; } }

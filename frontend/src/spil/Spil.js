@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { SEASON } from './config';
-import { supabase, run, fetchAllRiders, fetchAllPicks, errorText, openedAsRecovery } from './supabase';
+import { supabase, run, fetchAllRiders, fetchAllPicks, fetchAllTransfers, errorText, openedAsRecovery } from './supabase';
 import Login, { NyAdgangskode, SkiftAdgangskode } from './Login';
 import Holdbygger from './Holdbygger';
 import Hold from './Hold';
 import Overblik from './Overblik';
 import Stilling from './Stilling';
 import Ligaer from './Ligaer';
+import Transfer from './Transfer';
 import { takeInvite, saveInvite } from './invitation';
 import Admin from './Admin';
 import Ryttere from './Ryttere';
@@ -91,7 +92,7 @@ export default function Spil() {
     try {
       const me = await run(supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle());
       if (!me) { setData({ me: null }); return; }
-      const [season, riders, teams, profiles, picks, leagues, leagueMembers, reports] = await Promise.all([
+      const [season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports] = await Promise.all([
         run(supabase.from('seasons').select('*').eq('year', SEASON).single()),
         fetchAllRiders(SEASON),
         run(supabase.from('teams').select('*').eq('season', SEASON).order('name')),
@@ -99,9 +100,11 @@ export default function Spil() {
         fetchAllPicks(),
         run(supabase.from('leagues').select('id,name,code,owner').eq('season', SEASON).order('name')),
         run(supabase.from('league_members').select('league_id,user_id')),
+        run(supabase.from('transfer_windows').select('id,name,opens_at,closes_at').eq('season', SEASON).order('opens_at')),
+        fetchAllTransfers(),
         me.is_admin ? run(supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(500)) : [],
       ]);
-      setData({ me, season, riders, teams, profiles, picks, leagues, leagueMembers, reports });
+      setData({ me, season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports });
       setError('');
     } catch (e) { setError(errorText(e)); }
   }, [userId]);
@@ -131,8 +134,8 @@ export default function Spil() {
     const openReports = data.reports.filter((r) => !r.resolved_at).length;
     // Efter deadline viser stillingen alle hold, så listen over deltagere er overflødig.
     const tabs = locked
-      ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['ligaer', 'Ligaer'], ['ryttere', 'Ryttere']]
-      : [['overblik', 'Overblik'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['ligaer', 'Ligaer'], ['hold', `Deltagere (${data.teams.length})`]];
+      ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['transfer', 'Transfer'], ['ligaer', 'Ligaer'], ['ryttere', 'Ryttere']]
+      : [['overblik', 'Overblik'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['ligaer', 'Ligaer'], ['transfer', 'Transfer'], ['hold', `Deltagere (${data.teams.length})`]];
     if (data.me.is_admin) tabs.push(['admin', openReports ? `Admin (${openReports})` : 'Admin']);
     const tab = tabs.some(([id]) => id === chosenTab) ? chosenTab : invite ? 'ligaer' : tabs[0][0];
     body = (
@@ -146,15 +149,16 @@ export default function Spil() {
         {error && <p className="cf-error" role="alert">{error}</p>}
         {/* Holdbyggeren bliver i siden, så valg ikke forsvinder ved faneskift */}
         <div hidden={tab !== 'mit'}>
-          <Holdbygger key={String(locked)} season={data.season} riders={data.riders}
+          <Holdbygger key={locked ? `hold ${myPicks.join()}` : 'byg'} season={data.season} riders={data.riders}
             team={myTeam} picks={myPicks} locked={locked} onSaved={load} onOpen={openProfile} />
         </div>
         {tab === 'overblik' && <Overblik riders={data.riders} myPicks={myPicks} onOpen={openProfile} />}
         {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}
         {tab === 'stilling' && <div className="cf-col"><Stilling {...data} locked={locked} userId={userId} onOpen={openProfile} /></div>}
+        {tab === 'transfer' && <Transfer data={data} team={myTeam} picks={myPicks} locked={locked} onOpen={openProfile} onChange={load} />}
         {tab === 'ligaer' && <div className="cf-col"><Ligaer data={data} locked={locked} userId={userId} invite={invite} onInvite={setInvite} onOpen={openProfile} onChange={load} /></div>}
         {tab === 'hold' && <div className="cf-col"><Hold teams={data.teams} profiles={data.profiles} /></div>}
-        {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} riderCount={data.riders.length} reports={data.reports} profiles={data.profiles} onChange={load} /></div>}
+        {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} windows={data.windows} riderCount={data.riders.length} reports={data.reports} profiles={data.profiles} onChange={load} /></div>}
         {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}
         {newPassword === 'skift' && <SkiftAdgangskode email={session.user.email} onClose={() => setNewPassword(null)} />}
         {report !== null && <MeldFejl rider={report} onClose={() => setReport(null)} />}

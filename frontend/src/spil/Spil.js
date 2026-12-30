@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { SEASON } from './config';
-import { supabase, run, fetchAllRiders, errorText } from './supabase';
-import Login from './Login';
+import { supabase, run, fetchAllRiders, errorText, openedAsRecovery } from './supabase';
+import Login, { NyAdgangskode, SkiftAdgangskode } from './Login';
 import Holdbygger from './Holdbygger';
 import Hold from './Hold';
 import Admin from './Admin';
@@ -56,6 +56,7 @@ function useProfile() {
 export default function Spil() {
   const profile = useProfile();
   const [session, setSession] = useState(undefined); // undefined = ved ikke endnu
+  const [newPassword, setNewPassword] = useState(openedAsRecovery ? 'nulstil' : null); // null, 'nulstil' eller 'skift'
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('mit');
@@ -64,7 +65,11 @@ export default function Spil() {
   const userId = session?.user?.id;
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === 'PASSWORD_RECOVERY') setNewPassword('nulstil');
+      if (event === 'SIGNED_OUT') setNewPassword(null);
+    });
     return () => subscription.unsubscribe();
   }, []);
 
@@ -101,6 +106,7 @@ export default function Spil() {
   let body;
   if (session === undefined) body = <p className="cf-wait">Henter…</p>;
   else if (!session) body = <Login />;
+  else if (newPassword === 'nulstil') body = <NyAdgangskode email={session.user.email} onDone={() => setNewPassword(null)} />;
   else if (error && !data) body = <div className="cf-panel cf-narrow"><p className="cf-error" role="alert">{error}</p><button className="cf-primary" onClick={load}>Prøv igen</button></div>;
   else if (!data) body = <p className="cf-wait">Henter…</p>;
   else if (!data.me) body = <Tilmeld onDone={load} />;
@@ -128,6 +134,7 @@ export default function Spil() {
         {tab === 'hold' && <div className="cf-col"><Hold {...data} locked={locked} onOpen={openProfile} /></div>}
         {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} riderCount={data.riders.length} reports={data.reports} profiles={data.profiles} onChange={load} /></div>}
         {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}
+        {newPassword === 'skift' && <SkiftAdgangskode email={session.user.email} onClose={() => setNewPassword(null)} />}
         {report !== null && <MeldFejl rider={report} onClose={() => setReport(null)} />}
       </>
     );
@@ -145,6 +152,7 @@ export default function Spil() {
         )}
       </header>
       {body}
+      {data?.me && !newPassword && <footer><button className="cf-link" onClick={() => setNewPassword('skift')}>Skift adgangskode</button></footer>}
     </main>
   );
 }

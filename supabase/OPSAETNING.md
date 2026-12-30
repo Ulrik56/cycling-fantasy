@@ -3,6 +3,7 @@
 - Side: https://cykelmanager.dk (Vercel-projektet "cycling-fantasy", DNS hos Simply.com)
 - Database og login: Supabase-projektet "cykelmanager" (Stockholm, gratisplan). `01_database.sql` er kørt.
 - Login-mails: sendes fra login@cykelmanager.dk via Resend, som er koblet til Supabase.
+- Login er mail og adgangskode. Der sendes kun mail, når man opretter sig (Confirm sign up) eller har glemt adgangskoden (Reset password). Begge mailtekster skal indeholde koden `{{ .Token }}`.
 - Mailtekster, Site URL og Redirect URLs er sat i Supabase under Authentication.
 
 En administrator udpeges med SQL'en ved "Bliv medlem" i `01_database.sql`, når personen har logget ind første gang.

@@ -134,3 +134,11 @@ summary.cf-team { cursor: pointer; }
   .cf .cf-barrow .cf-toggle { display: none; }
   .cf-barrow .cf-primary { margin-left: auto; }
 }
+
+.cf-password { position: relative; }
+.cf .cf-password .cf-link { position: absolute; right: .5rem; top: 1.85rem; min-height: 44px; }
+.cf-password input { padding-right: 4rem; }
+.cf-password label { margin-bottom: .25rem; }
+.cf-password small { margin-bottom: 1rem; }
+.cf-choices { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .5rem; }
+.cf-dialog .cf-panel { max-width: none; margin: 0; padding: 0; background: none; }

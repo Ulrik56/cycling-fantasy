@@ -8,7 +8,7 @@ body { margin: 0; background: #0f172a; }
 .cf { box-sizing: border-box; min-height: 100vh; max-width: 72rem; margin: 0 auto; padding: 1rem; color: #fff; font: 400 1.125rem/1.4 Rajdhani, sans-serif; }
 .cf *, .cf *::before { box-sizing: border-box; }
 .cf [hidden] { display: none; }
-.cf header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.cf header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
 .cf header > div { display: flex; gap: 1rem; }
 .cf header .cf-link { padding: 0; }
 .cf .cf-barrow button { white-space: nowrap; }

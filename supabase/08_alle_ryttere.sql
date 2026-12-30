@@ -8,7 +8,10 @@ alter table public.riders
 
 create or replace view private.rider_prices as
   with pool as (
-    select s.year as season, c.id as cyclist_id, c.name, c.nation, c.team_name, coalesce(p.points, 0) as points,
+    select s.year as season, c.id as cyclist_id,
+           c.name || case when count(*) over (partition by s.year, c.name) > 1  -- fx to CEPEDA Jefferson
+             then ' (f. ' || extract(year from c.birth_date)::int || ')' else '' end as name,
+           c.nation, c.team_name, coalesce(p.points, 0) as points,
            now_q.team_name as now_team, coalesce(now_q.neo, false) as neo, old_q.team_name as old_team
     from public.seasons s
     cross join public.cyclists c

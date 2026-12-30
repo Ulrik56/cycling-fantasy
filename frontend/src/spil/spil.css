@@ -154,3 +154,29 @@ summary.cf-team { cursor: pointer; }
 .cf-standteam { list-style: none; margin: 0 0 .75rem; padding: 0; }
 .cf-standteam > li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 3.25rem 5rem; gap: .4rem; align-items: center; padding: .15rem .5rem; border-top: 1px solid #26334f; }
 .cf .cf-standteam .cf-link { min-height: 40px; padding: 0; color: #fff; font-weight: 600; text-align: left; white-space: normal; }
+
+/* Overblik */
+.cf-overview { display: grid; gap: 1.5rem 2.5rem; }
+.cf a { color: #fff; }
+.cf-events, .cf-pods, .cf-danes ul { list-style: none; margin: 0; padding: 0; }
+.cf-event { padding: .75rem 0; border-top: 1px solid #26334f; }
+.cf-event[data-today] { margin: 0 -.75rem; padding: .75rem; border: 0; border-radius: 8px; background: #18233d; box-shadow: inset 3px 0 #facc15; }
+.cf-event-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.cf-event-top a { font-weight: 700; overflow-wrap: anywhere; }
+.cf-event-top span { flex: none; color: #b6c2d6; font-variant-numeric: tabular-nums; }
+.cf .cf-event p { margin: .15rem 0 0; color: #b6c2d6; }
+.cf-event p strong { color: #facc15; }
+.cf-danes { display: flex; align-items: flex-start; gap: .6rem; margin-top: .4rem; }
+.cf-danes .flag { width: 27px; height: 18px; margin-top: .25rem; }
+.cf-danes ul { display: flex; flex-wrap: wrap; gap: .1rem 1rem; }
+.cf .cf-danes .cf-link { min-height: 28px; padding: 0; color: #fff; font-weight: 600; white-space: normal; text-align: left; }
+.cf-mine { margin-left: .4rem; padding: .1rem .45rem; border-radius: 4px; background: #facc15; color: #0f172a; font: 700 .8rem/1.3 Rajdhani, sans-serif; white-space: nowrap; }
+.cf-quote { margin: 0 0 1.5rem; padding: 1.25rem; border-radius: 12px; background: #18233d; }
+.cf-quote blockquote { margin: 0 0 .5rem; font-size: 1.25rem; line-height: 1.35; }
+.cf-quote figcaption { color: #facc15; font-weight: 600; }
+.cf .cf-quote .cf-link { padding: 0; }
+.cf-pods a { display: block; padding: .75rem 0; border-top: 1px solid #26334f; font-weight: 600; text-decoration: none; }
+.cf-pods a:hover { text-decoration: underline; }
+.cf-pods a span { display: block; font-weight: 400; text-decoration: underline; }
+@media (max-width: 59.99rem) { .cf-overview > div { display: contents; } .cf-overview .cf-quote { order: -1; margin: 0; } }
+@media (min-width: 60rem) { .cf-overview { grid-template-columns: minmax(0, 1fr) 23rem; align-items: start; } }

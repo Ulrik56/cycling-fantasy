@@ -4,6 +4,7 @@ import { supabase, run, fetchAllRiders, fetchAllPicks, errorText, openedAsRecove
 import Login, { NyAdgangskode, SkiftAdgangskode } from './Login';
 import Holdbygger from './Holdbygger';
 import Hold from './Hold';
+import Overblik from './Overblik';
 import Stilling from './Stilling';
 import Admin from './Admin';
 import Ryttere from './Ryttere';
@@ -117,8 +118,8 @@ export default function Spil() {
     const openReports = data.reports.filter((r) => !r.resolved_at).length;
     // Efter deadline viser stillingen alle hold, så listen over deltagere er overflødig.
     const tabs = locked
-      ? [['stilling', 'Stilling'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere']]
-      : [['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['hold', `Deltagere (${data.teams.length})`]];
+      ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere']]
+      : [['overblik', 'Overblik'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['hold', `Deltagere (${data.teams.length})`]];
     if (data.me.is_admin) tabs.push(['admin', openReports ? `Admin (${openReports})` : 'Admin']);
     const tab = tabs.some(([id]) => id === chosenTab) ? chosenTab : tabs[0][0];
     body = (
@@ -135,6 +136,7 @@ export default function Spil() {
           <Holdbygger key={String(locked)} season={data.season} riders={data.riders}
             team={myTeam} picks={myPicks} locked={locked} onSaved={load} onOpen={openProfile} />
         </div>
+        {tab === 'overblik' && <Overblik riders={data.riders} myPicks={myPicks} onOpen={openProfile} />}
         {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}
         {tab === 'stilling' && <div className="cf-col"><Stilling {...data} locked={locked} userId={userId} onOpen={openProfile} /></div>}
         {tab === 'hold' && <div className="cf-col"><Hold teams={data.teams} profiles={data.profiles} /></div>}

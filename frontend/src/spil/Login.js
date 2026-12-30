@@ -63,8 +63,8 @@ export default function Login() {
       <form className="cf-panel cf-narrow" onSubmit={verify}>
         <h2>Tjek din mail</h2>
         <p>{mode === 'glemt'
-          ? <>Hvis <strong>{mail}</strong> er oprettet, har vi sendt en kode. Skriv den her, så kan du vælge en ny adgangskode.</>
-          : <>Vi har sendt en kode til <strong>{mail}</strong>. Skriv den her for at bekræfte din mail. Det skal du kun gøre denne ene gang.</>}</p>
+          ? <>Hvis <strong>{mail}</strong> er oprettet, har vi sendt en mail. Skriv koden fra den her, eller tryk på linket i mailen. Så kan du vælge en ny adgangskode.</>
+          : <>Vi har sendt en mail til <strong>{mail}</strong>. Skriv koden fra den her, eller tryk på linket i mailen. Det skal du kun gøre denne ene gang.</>}</p>
         <label>Kode<input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" required /></label>
         {error && <p className="cf-error" role="alert">{error}</p>}
         <button className="cf-primary" disabled={busy}>{busy ? 'Et øjeblik…' : 'Fortsæt'}</button>

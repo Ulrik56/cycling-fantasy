@@ -24,3 +24,29 @@ Stillingen (`10_stilling.sql`) tæller UCI-point fra 1. januar minus strafpoint.
 - Navne på danskere hentes for løb inden for 10 dage. UCI har en kalender, men ingen startlister.
 - Fejler en hentning, bliver de gamle data stående. Prøv selv: `select private.call_indhold('{"action":"loeb"}');` og se svaret i `net._http_response`.
 - Citaterne ligger i `frontend/src/citater.js`.
+
+## Test og live
+
+| | Live | Test |
+|---|---|---|
+| Git-gren | `main` | `test` |
+| Adresse | https://cykelmanager.dk | https://cycling-fantasy-git-test-ulriks-projects-8ca3e4ee.vercel.app |
+| Supabase | `cykelmanager` (jqeevfaxopfqaevqjzwz) | `cykelmanager-test` (gtoulqyxljqqicnzafyb) |
+
+Siden vælger selv database ud fra adressen (`frontend/src/spil/config.js`). Alt andet end de rigtige adresser bruger testdatabasen.
+
+1. Lav ændringen på grenen `test`, og push. Vercel bygger testsiden. Man skal være logget ind i Vercel for at se den.
+2. Ændrer den databasen: læg den som en ny fil i `supabase/`, og kør den i testdatabasen først.
+3. Når Ulrik har godkendt den: tag en ekstra backup, kør databasefilen på live, og flet `test` ind i `main`.
+
+Testdatabasen har fem opdigtede hold og et opdigtet januar-februar 2027 (etaper med negativt id). Ingen planlagte kørsler. Frisk sportsdata: `select private.copy_table('public.races');` osv. Supabase sætter gratisprojekter på pause efter cirka en uge uden brug; de startes igen i Supabase.
+
+## Backup
+
+Det private arkiv `Ulrik56/cykelmanager-backup` henter hele databasen hver sjette time via Edge Function'en `backup` (`12_backup.sql`). Adgangskoder er ikke med. Gendannelse står i arkivets README og er afprøvet 30. december 2026.
+
+## Sikkerhed
+
+- Headere (CSP m.m.) står i `frontend/vercel.json`. Bruger siden en ny ekstern tjeneste, skal den tilføjes der.
+- Robotfilter: Cloudflare Turnstile, widget "Cykelmanager". Den hemmelige nøgle står kun i Supabase under Authentication > Attack Protection.
+- Adgangskoder: mindst 8 tegn, både på siden og i Supabase.

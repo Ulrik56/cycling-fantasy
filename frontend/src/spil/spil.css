@@ -180,3 +180,6 @@ summary.cf-team { cursor: pointer; }
 .cf-pods a span { display: block; font-weight: 400; text-decoration: underline; }
 @media (max-width: 59.99rem) { .cf-overview > div { display: contents; } .cf-overview .cf-quote { order: -1; margin: 0; } }
 @media (min-width: 60rem) { .cf-overview { grid-template-columns: minmax(0, 1fr) 23rem; align-items: start; } }
+
+.cf-test { margin: 0; padding: .4rem 1rem; background: #facc15; color: #0f172a; font: 700 1rem Rajdhani, sans-serif; text-align: center; }
+.cf-robot:not(:empty) { margin-bottom: .75rem; }

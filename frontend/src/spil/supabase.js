@@ -41,6 +41,7 @@ export const errorText = (e) => {
     case 'otp_expired': return 'Koden er forkert eller udløbet. Bed om en ny.';
     case 'email_address_not_authorized': return 'Mailudsendelse er ikke sat op endnu. Skriv til administratoren.';
     case 'invalid_credentials': return 'Mail eller adgangskode er forkert.';
+    case 'captcha_failed': return 'Robotfilteret sagde nej. Prøv igen, eller genindlæs siden.';
     case 'email_not_confirmed': return 'Mailen er ikke bekræftet endnu. Vælg "Glemt adgangskode" for at få en ny kode.';
     case 'user_already_exists':
     case 'email_exists': return 'Der findes allerede en bruger med den mail. Log ind, eller vælg "Glemt adgangskode".';

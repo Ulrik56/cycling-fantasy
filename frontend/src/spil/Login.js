@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase, errorText } from './supabase';
+import Robotfilter from './Robotfilter';
 
 export const MIN_PASSWORD = 8;
 
@@ -22,6 +23,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [waiting, setWaiting] = useState(false);
+  const robot = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(() => (
     /error(_code)?=/.test(window.location.hash) ? 'Linket er udløbet eller allerede brugt. Bed om et nyt.' : ''
@@ -40,11 +42,11 @@ export default function Login() {
 
   const submit = (e) => {
     e.preventDefault();
-    if (mode === 'login') return attempt(() => supabase.auth.signInWithPassword({ email: mail, password }));
+    if (mode === 'login') return attempt(async () => supabase.auth.signInWithPassword({ email: mail, password, options: { captchaToken: await robot.current.getToken() } }));
     if (mode === 'glemt') {
-      return attempt(() => supabase.auth.resetPasswordForEmail(mail, { redirectTo: window.location.origin }), () => setWaiting(true));
+      return attempt(async () => supabase.auth.resetPasswordForEmail(mail, { redirectTo: window.location.origin, captchaToken: await robot.current.getToken() }), () => setWaiting(true));
     }
-    return attempt(() => supabase.auth.signUp({ email: mail, password, options: { emailRedirectTo: window.location.origin } }), (data) => {
+    return attempt(async () => supabase.auth.signUp({ email: mail, password, options: { emailRedirectTo: window.location.origin, captchaToken: await robot.current.getToken() } }), (data) => {
       // Findes brugeren i forvejen, svarer Supabase uden identiteter og sender ingen mail.
       if (data.user && !data.user.identities?.length) setError('Der findes allerede en bruger med den mail. Log ind, eller vælg "Glemt adgangskode".');
       else if (!data.session) setWaiting(true);
@@ -82,6 +84,7 @@ export default function Login() {
       {mode === 'glemt' && <p>Skriv din mail, så sender vi en kode, du kan bruge til at vælge en ny.</p>}
       <label>Mail<input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required /></label>
       {mode !== 'glemt' && <PasswordFelt key={mode} label="Adgangskode" value={password} onChange={setPassword} isNew={mode === 'opret'} />}
+      <Robotfilter ref={robot} />
       {error && <p className="cf-error" role="alert">{error}</p>}
       <button className="cf-primary" disabled={busy}>{busy ? text[2] : text[1]}</button>
       <div className="cf-choices">

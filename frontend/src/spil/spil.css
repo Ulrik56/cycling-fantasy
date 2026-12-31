@@ -234,3 +234,9 @@ summary.cf-team { cursor: pointer; }
 .cf-status li > span { opacity: .75; }
 .cf-status li[data-problem] > span { opacity: 1; font-weight: 700; color: #ff9d9d; }
 .cf-status p { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.cf-rulebook { max-width: 40rem; }
+.cf-rulebook ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+.cf-rulebook li { margin-bottom: .45rem; line-height: 1.5; }
+.cf-rulebook p { line-height: 1.5; }
+.cf .cf-rulebook .cf-lead { font-size: 1.15rem; }
+.cf .cf-rulebook .cf-panel h3 { margin-top: 0; }

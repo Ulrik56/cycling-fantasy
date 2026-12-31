@@ -9,6 +9,7 @@ import Stilling from './Stilling';
 import Ligaer from './Ligaer';
 import Transfer from './Transfer';
 import { takeInvite, saveInvite } from './invitation';
+import Regler from './Regler';
 import Admin from './Admin';
 import Ryttere from './Ryttere';
 import Profil from './Profil';
@@ -136,8 +137,8 @@ export default function Spil() {
     const openReports = data.reports.filter((r) => !r.resolved_at).length + (data.status || []).filter((x) => x.problem).length;
     // Efter deadline viser stillingen alle hold, så listen over deltagere er overflødig.
     const tabs = locked
-      ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['transfer', 'Transfer'], ['ligaer', 'Ligaer'], ['ryttere', 'Ryttere']]
-      : [['overblik', 'Overblik'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['ligaer', 'Ligaer'], ['transfer', 'Transfer'], ['hold', `Deltagere (${data.teams.length})`]];
+      ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['transfer', 'Transfer'], ['ligaer', 'Ligaer'], ['ryttere', 'Ryttere'], ['regler', 'Regler']]
+      : [['overblik', 'Overblik'], ['regler', 'Regler'], ['mit', 'Mit hold'], ['ryttere', 'Ryttere'], ['stilling', 'Stilling'], ['ligaer', 'Ligaer'], ['transfer', 'Transfer'], ['hold', `Deltagere (${data.teams.length})`]];
     if (data.me.is_admin) tabs.push(['admin', openReports ? `Admin (${openReports})` : 'Admin']);
     const tab = tabs.some(([id]) => id === chosenTab) ? chosenTab : invite ? 'ligaer' : tabs[0][0];
     body = (
@@ -159,6 +160,7 @@ export default function Spil() {
         {tab === 'stilling' && <div className="cf-col"><Stilling {...data} locked={locked} userId={userId} onOpen={openProfile} /></div>}
         {tab === 'transfer' && <Transfer data={data} team={myTeam} picks={myPicks} locked={locked} onOpen={openProfile} onChange={load} />}
         {tab === 'ligaer' && <div className="cf-col"><Ligaer data={data} locked={locked} userId={userId} invite={invite} onInvite={setInvite} onOpen={openProfile} onChange={load} /></div>}
+        {tab === 'regler' && <Regler season={data.season} windows={data.windows} locked={locked} onBuild={() => { setTab('mit'); window.scrollTo(0, 0); }} />}
         {tab === 'hold' && <div className="cf-col"><Hold teams={data.teams} profiles={data.profiles} /></div>}
         {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} windows={data.windows} riderCount={data.riders.length} reports={data.reports} status={data.status} profiles={data.profiles} onChange={load} /></div>}
         {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}

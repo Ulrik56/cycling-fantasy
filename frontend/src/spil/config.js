@@ -18,5 +18,9 @@ const test = {
 };
 export const { url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY, turnstile: TURNSTILE_SITEKEY } = IS_TEST ? test : live;
 
+// Testsiden leger, at det er en anden dag (supabase/test/maj.sql har lagt data ind til den). null = dagen i dag.
+export const TEST_DAY = IS_TEST ? '2027-05-15T18:00:00+02:00' : null;
+export const nu = () => (TEST_DAY ? new Date(TEST_DAY) : new Date());
+
 export const SEASON = 2027;
 export const isConfigured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);

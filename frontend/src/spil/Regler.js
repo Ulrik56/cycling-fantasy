@@ -29,7 +29,7 @@ export default function Regler({ season, windows, locked, onBuild, action = 'Sæ
 
       <h3>Deadline</h3>
       <ul>
-        <li>Holdene låses først {moment(deadline)}. Indtil da kan du skifte ryttere ud, så tit du vil.</li>
+        <li>{locked ? `Holdene blev låst ${moment(deadline)}.` : `Holdene låses først ${moment(deadline)}. Indtil da kan du skifte ryttere ud, så tit du vil.`}</li>
         <li>Efter deadline kan alle se hinandens ryttere. Før deadline kan de andre kun se dit navn og dit holdnavn.</li>
         <li>Et hold kan først gemmes, når alle {size} ryttere er valgt. Er holdet ikke gemt inden deadline, er du ikke med i {year}.</li>
       </ul>

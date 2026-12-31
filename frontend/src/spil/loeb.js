@@ -1,4 +1,6 @@
-export const idag = (now = new Date()) => now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Copenhagen' });
+import { nu } from './config';
+
+export const idag = (now = nu()) => now.toLocaleDateString('sv-SE', { timeZone: 'Europe/Copenhagen' });
 
 // Løb i gang eller inden for en uge. Er der færre end fem, vises de næste også.
 export function visteLoeb(races, today, all) {

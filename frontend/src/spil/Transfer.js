@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SEASON } from './config';
+import { SEASON, nu } from './config';
 import { supabase, run, errorText } from './supabase';
 import { RytterKnap, num } from './Rytter';
 import { Filtre, useFiltre } from './Filtre';
@@ -195,7 +195,7 @@ export default function Transfer({ data, team, picks, locked, onOpen, onChange }
   useEffect(() => { load(); }, [load]);
   const riders = useMemo(() => (state ? withValues(data.riders, state.points) : []), [data.riders, state]);
   const byId = useMemo(() => new Map(data.riders.map((r) => [r.id, r])), [data.riders]);
-  const now = Date.now();
+  const now = nu().getTime();
   const active = locked && state && data.windows.find((w) => w.id === state.status.open);
 
   if (error && !state) return <div className="cf-panel"><p className="cf-error" role="alert">{error}</p><button type="button" className="cf-primary" onClick={load}>Prøv igen</button></div>;

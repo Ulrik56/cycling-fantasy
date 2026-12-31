@@ -91,7 +91,7 @@ function Liga({ league, members, data, locked, userId, onOpen, onBack, onChange 
         {people.map((p) => (
           <li key={p.user_id} className="cf-team">
             <span className="cf-name">{p.display_name}{p.user_id === league.owner && ' (opretter)'}<small>{p.team ? p.team.name : 'Intet hold endnu'}</small></span>
-            {!locked && p.team && <span className={p.team.is_complete ? 'cf-ok' : 'cf-muted'}>{p.team.is_complete ? 'Klar' : 'Kladde'}</span>}
+            {!locked && p.team && <span className="cf-ok">Klar</span>}
             {mine && p.user_id !== userId && (ask === p.user_id
               ? <span className="cf-ask"><button type="button" className="cf-link" onClick={() => setAsk(null)}>Fortryd</button><button type="button" className="cf-danger" disabled={busy} onClick={() => remove(p.user_id)}>Fjern</button></span>
               : <button type="button" className="cf-link" aria-label={`Fjern ${p.display_name}`} onClick={() => setAsk(p.user_id)}>Fjern</button>)}

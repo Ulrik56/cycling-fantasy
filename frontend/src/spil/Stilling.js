@@ -39,7 +39,7 @@ export default function Stilling({ teams, profiles, riders, picks, locked, userI
           <li key={team.id} data-me={team.user_id === userId || undefined}><details>
             <summary className="cf-stand">
               <span className="cf-rank" data-top={rank <= 3 || undefined}>{rank}</span>
-              <span className="cf-name">{team.name}<small>{owner[team.user_id]}{!team.is_complete && ` · kun ${list.length} ryttere`}</small></span>
+              <span className="cf-name">{team.name}<small>{owner[team.user_id]}</small></span>
               <Gain value={gain} />
               <strong>{num(points)}</strong>
             </summary>

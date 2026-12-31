@@ -11,7 +11,7 @@ export default function Hold({ teams, profiles }) {
         {teams.map((t) => (
           <li key={t.id} className="cf-team">
             <span className="cf-name">{t.name}<small>{owner[t.user_id]}</small></span>
-            <span className={t.is_complete ? 'cf-ok' : 'cf-muted'}>{t.is_complete ? 'Klar' : 'Kladde'}</span>
+            <span className="cf-ok">Klar</span>
           </li>
         ))}
       </ul>

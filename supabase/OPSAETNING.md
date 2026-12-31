@@ -67,3 +67,8 @@ En liga er et udsnit af den fælles stilling. Man kommer med via kode eller link
 
 - Hver hentning skriver i `private.runs`, hvornår den sidst lykkedes. `private.system_status()` samler det og tjekker også fejlede løb, manglende resultater og manglende danskernavne. Det vises øverst under Admin.
 - Backup-arkivet spørger efter status, hver gang det har taget backup (hver sjette time). Er der et problem, eller fejler backuppen, opretter det en sag på GitHub, og GitHub sender en mail. Sagen lukkes af sig selv, når alt kører igen.
+
+## Faste hold og regelside (`17_faste_hold_og_regler.sql`)
+
+- Et hold kan kun gemmes med præcis `seasons.team_size` ryttere. Et ufærdigt hold ligger i spillerens browser (`kladde.js`) og er ikke med i spillet.
+- Regelsiden (`Regler.js`) kan læses uden login via `get_rules`, som kun giver budget, holdstørrelse, deadline og transferdatoer.

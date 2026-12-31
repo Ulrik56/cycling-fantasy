@@ -9,7 +9,7 @@ import Stilling from './Stilling';
 import Ligaer from './Ligaer';
 import Transfer from './Transfer';
 import { takeInvite, saveInvite } from './invitation';
-import Regler from './Regler';
+import Regler, { OffentligeRegler } from './Regler';
 import Admin from './Admin';
 import Ryttere from './Ryttere';
 import Profil from './Profil';
@@ -69,6 +69,7 @@ export default function Spil() {
   const [invite, setInviteState] = useState(takeInvite); // koden til en liga, man er inviteret til
   const setInvite = useCallback((code) => { saveInvite(code); setInviteState(code); setTab('ligaer'); }, []);
   const [report, setReport] = useState(null); // null = lukket, ellers navnet på rytteren ('' = ingen)
+  const [showRules, setShowRules] = useState(false); // kun før login
   const [, tick] = useState(0);
   const userId = session?.user?.id;
 
@@ -126,7 +127,8 @@ export default function Spil() {
 
   let body;
   if (session === undefined) body = <p className="cf-wait">Henter…</p>;
-  else if (!session) body = <>{invite && <p className="cf-invited">Du er inviteret til en privat liga. Log ind, eller opret dig, så kommer du med.</p>}<Login /></>;
+  else if (!session && showRules) body = <OffentligeRegler onBack={() => { setShowRules(false); window.scrollTo(0, 0); }} />;
+  else if (!session) body = <>{invite && <p className="cf-invited">Du er inviteret til en privat liga. Log ind, eller opret dig, så kommer du med.</p>}<Login /><p className="cf-narrow"><button type="button" className="cf-link cf-back" onClick={() => setShowRules(true)}>Læs reglerne for spillet</button></p></>;
   else if (newPassword === 'nulstil') body = <NyAdgangskode email={session.user.email} onDone={() => setNewPassword(null)} />;
   else if (error && !data) body = <div className="cf-panel cf-narrow"><p className="cf-error" role="alert">{error}</p><button className="cf-primary" onClick={load}>Prøv igen</button></div>;
   else if (!data) body = <p className="cf-wait">Henter…</p>;
@@ -153,7 +155,7 @@ export default function Spil() {
         {/* Holdbyggeren bliver i siden, så valg ikke forsvinder ved faneskift */}
         <div hidden={tab !== 'mit'}>
           <Holdbygger key={locked ? `hold ${myPicks.join()}` : 'byg'} season={data.season} riders={data.riders}
-            team={myTeam} picks={myPicks} locked={locked} onSaved={load} onOpen={openProfile} />
+            team={myTeam} picks={myPicks} locked={locked} userId={userId} onSaved={load} onOpen={openProfile} />
         </div>
         {tab === 'overblik' && <Overblik riders={data.riders} myPicks={myPicks} onOpen={openProfile} />}
         {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}

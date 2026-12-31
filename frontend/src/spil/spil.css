@@ -240,3 +240,4 @@ summary.cf-team { cursor: pointer; }
 .cf-rulebook p { line-height: 1.5; }
 .cf .cf-rulebook .cf-lead { font-size: 1.15rem; }
 .cf .cf-rulebook .cf-panel h3 { margin-top: 0; }
+.cf .cf-back { padding: 0; }

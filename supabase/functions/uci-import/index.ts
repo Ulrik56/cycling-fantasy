@@ -178,19 +178,26 @@ async function work() {
   return { done, failed };
 }
 
+// Skriver til alarmen (private.runs), om hentningen lykkedes. Må aldrig selv vælte noget.
+const log = (job: string, error: string | null) => rpc("log_run", { p_job: job, p_error: error }).catch((e) => console.warn(e));
+
 Deno.serve(async (req) => {
+  let action = "";
   try {
     const key = req.headers.get("x-import-key") ?? "";
     if (!key || !(await rpc("import_check", { p_key: key }))) return new Response("Nej", { status: 401 });
     const b = await req.json();
+    action = String(b.action);
     const out = b.action === "ranking" ? await ranking(b)
       : b.action === "calendar" ? await calendar(b)
       : b.action === "squads" ? await squads(b)
       : b.action === "race" ? await race(b.id, !!b.dry)
       : b.action === "work" ? await work()
       : { error: "Ukendt handling" };
+    await log(action, null);
     return Response.json(out);
   } catch (e) {
+    if (action) await log(action, String((e as Error).message ?? e));
     return Response.json({ error: String((e as Error).message ?? e) }, { status: 500 });
   }
 });

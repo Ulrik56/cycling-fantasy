@@ -13,7 +13,7 @@ Stillingen (`10_stilling.sql`) tæller UCI-point fra 1. januar minus strafpoint.
 ## Ryttere, resultater og priser
 
 - Data kommer fra UCI (DataRide og Teams & Riders) via Edge Function'en `uci-import`. SQL-filerne 02-06 er kørt.
-- Hver aften (20.30-21.00 UTC) hentes løb, trupper, strafpoint og nye priser. Løb fra de seneste 14 dage hentes igen.
+- Hver aften (20.30-21.00 UTC) hentes løb, trupper, strafpoint og nye priser. Efter deadline kommer nye ryttere og holdskift stadig med, men priserne er låst. Løb fra de seneste 14 dage hentes igen.
 - Pris i en sæson = rytterens UCI-point året før minus strafpoint, dog mindst 100.
 - Status: `select status, count(*) from private.import_queue group by 1;` Fejl står i `last_error`.
 - Når UCI's 2028-sæson starter i efteråret 2027, skal sæson-id'et 477 og årstallet 2027 skiftes i de planlagte kørsler.
@@ -62,3 +62,8 @@ En liga er et udsnit af den fælles stilling. Man kommer med via kode eller link
 - Skift er bindende, gælder straks og er synlige for alle. Holdets score er altid de nuværende rytteres point i hele sæsonen.
 - Saldoen gemmes ikke. Den regnes ud af budget, hold og skift (`private.team_cash`).
 - Når filen køres på live, skal `public.transfer_windows` og `public.transfers` med i `cykelmanager-backup/backup.py`, lige efter `public.team_riders`.
+
+## Overvågning (`16_overvaagning.sql`)
+
+- Hver hentning skriver i `private.runs`, hvornår den sidst lykkedes. `private.system_status()` samler det og tjekker også fejlede løb, manglende resultater og manglende danskernavne. Det vises øverst under Admin.
+- Backup-arkivet spørger efter status, hver gang det har taget backup (hver sjette time). Er der et problem, eller fejler backuppen, opretter det en sag på GitHub, og GitHub sender en mail. Sagen lukkes af sig selv, når alt kører igen.

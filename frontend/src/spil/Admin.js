@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase, run, errorText } from './supabase';
 import Fejlmeldinger from './Fejlmeldinger';
+import Drift from './Drift';
 
 // datetime-local arbejder i telefonens/computerens egen tid
 const toLocalInput = (iso) => {
@@ -21,7 +22,7 @@ function Vindue({ w, busy, onSave }) {
   );
 }
 
-export default function Admin({ season, windows, riderCount, reports, profiles, onChange }) {
+export default function Admin({ season, windows, riderCount, reports, status, profiles, onChange }) {
   const [budget, setBudget] = useState(season.budget);
   const [size, setSize] = useState(season.team_size);
   const [deadline, setDeadline] = useState(toLocalInput(season.deadline));
@@ -53,6 +54,7 @@ export default function Admin({ season, windows, riderCount, reports, profiles, 
 
   return (
     <>
+      <Drift status={status} />
       <Fejlmeldinger reports={reports} profiles={profiles} onChange={onChange} />
       {message && <p className={message.ok ? 'cf-ok' : 'cf-error'} role="status">{message.text}</p>}
       <form className="cf-panel" onSubmit={saveSeason}>
@@ -68,7 +70,7 @@ export default function Admin({ season, windows, riderCount, reports, profiles, 
       </div>
       <div className="cf-panel">
         <h2>Ryttere og priser</h2>
-        <p>Der er {riderCount} ryttere i spillet. Ryttere, hold og priser hentes fra UCI hver aften frem til deadline.</p>
+        <p>Der er {riderCount} ryttere i spillet. Nye ryttere og holdskift hentes fra UCI hver aften hele året. Priserne låses ved deadline.</p>
       </div>
     </>
   );

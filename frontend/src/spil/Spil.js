@@ -92,7 +92,7 @@ export default function Spil() {
     try {
       const me = await run(supabase.from('profiles').select('*').eq('user_id', userId).maybeSingle());
       if (!me) { setData({ me: null }); return; }
-      const [season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports] = await Promise.all([
+      const [season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports, status] = await Promise.all([
         run(supabase.from('seasons').select('*').eq('year', SEASON).single()),
         fetchAllRiders(SEASON),
         run(supabase.from('teams').select('*').eq('season', SEASON).order('name')),
@@ -103,8 +103,10 @@ export default function Spil() {
         run(supabase.from('transfer_windows').select('id,name,opens_at,closes_at').eq('season', SEASON).order('opens_at')),
         fetchAllTransfers(),
         me.is_admin ? run(supabase.from('reports').select('*').order('created_at', { ascending: false }).limit(500)) : [],
+        // Må ikke spærre for siden, hvis den fejler.
+        me.is_admin ? run(supabase.rpc('admin_status')).catch(() => null) : null,
       ]);
-      setData({ me, season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports });
+      setData({ me, season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports, status });
       setError('');
     } catch (e) { setError(errorText(e)); }
   }, [userId]);
@@ -131,7 +133,7 @@ export default function Spil() {
   else {
     const myTeam = data.teams.find((t) => t.user_id === userId);
     const myPicks = data.picks.filter((p) => p.team_id === myTeam?.id).map((p) => p.rider_id);
-    const openReports = data.reports.filter((r) => !r.resolved_at).length;
+    const openReports = data.reports.filter((r) => !r.resolved_at).length + (data.status || []).filter((x) => x.problem).length;
     // Efter deadline viser stillingen alle hold, så listen over deltagere er overflødig.
     const tabs = locked
       ? [['overblik', 'Overblik'], ['stilling', 'Stilling'], ['mit', 'Mit hold'], ['transfer', 'Transfer'], ['ligaer', 'Ligaer'], ['ryttere', 'Ryttere']]
@@ -158,7 +160,7 @@ export default function Spil() {
         {tab === 'transfer' && <Transfer data={data} team={myTeam} picks={myPicks} locked={locked} onOpen={openProfile} onChange={load} />}
         {tab === 'ligaer' && <div className="cf-col"><Ligaer data={data} locked={locked} userId={userId} invite={invite} onInvite={setInvite} onOpen={openProfile} onChange={load} /></div>}
         {tab === 'hold' && <div className="cf-col"><Hold teams={data.teams} profiles={data.profiles} /></div>}
-        {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} windows={data.windows} riderCount={data.riders.length} reports={data.reports} profiles={data.profiles} onChange={load} /></div>}
+        {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} windows={data.windows} riderCount={data.riders.length} reports={data.reports} status={data.status} profiles={data.profiles} onChange={load} /></div>}
         {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}
         {newPassword === 'skift' && <SkiftAdgangskode email={session.user.email} onClose={() => setNewPassword(null)} />}
         {report !== null && <MeldFejl rider={report} onClose={() => setReport(null)} />}

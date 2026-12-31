@@ -88,17 +88,24 @@ async function podcasts() {
   return out;
 }
 
+// Skriver til alarmen (private.runs), om hentningen lykkedes. Må aldrig selv vælte noget.
+const log = (job: string, error: string | null) => rpc("log_run", { p_job: job, p_error: error }).catch((e) => console.warn(e));
+
 Deno.serve(async (req) => {
+  let action = "";
   try {
     const key = req.headers.get("x-import-key") ?? "";
     if (!key || !(await rpc("import_check", { p_key: key }))) return new Response("Nej", { status: 401 });
     const b = await req.json();
+    if (!b.dry) action = String(b.action);
     const data = b.action === "loeb" ? await races(b.months) : b.action === "podcasts" ? await podcasts() : null;
     if (!data) return Response.json({ error: "Ukendt handling" }, { status: 400 });
     if (b.dry) return Response.json(data);
     await rpc("import_content", { p_key: b.action, p_data: data });
+    await log(action, null);
     return Response.json({ saved: data.length });
   } catch (e) {
+    if (action) await log(action, String((e as Error).message ?? e));
     return Response.json({ error: String((e as Error).message ?? e) }, { status: 500 });
   }
 });

@@ -34,6 +34,11 @@ Deno.serve(async (req) => {
   const table = q.get("table") ?? "";
   const ok = (SPORT.includes(table) && await fromTestDatabase(req)) || await fromBackupRepo(req);
   if (!ok) return new Response("Nej", { status: 401 });
+  // Når backuppen er hentet, spørger arkivet, om alt andet også kører.
+  if (table === "status") {
+    const { data, error } = await db.rpc("backup_done");
+    return error ? Response.json({ error: error.message }, { status: 500 }) : Response.json(data);
+  }
   const { data, error } = await db.rpc("backup_page", { p_table: table, p_offset: Number(q.get("offset")) || 0, p_limit: Number(q.get("limit")) || 5000 });
   if (error) return Response.json({ error: error.message }, { status: 500 });
   return Response.json(data);

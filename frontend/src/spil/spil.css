@@ -229,3 +229,8 @@ summary.cf-team { cursor: pointer; }
 @media (min-width: 40rem) { .cf-value { min-width: 6rem; } }
 @media (max-width: 26rem) { .cf .cf-pick:has(.cf-value) { gap: .4rem; min-width: 0; padding-right: .25rem; } .cf-value small { font-size: .8rem; } }
 .cf-event > .flag { width: 27px; height: 18px; margin-top: .25rem; }
+.cf-status { list-style: none; margin: 0; padding: 0; }
+.cf-status li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1rem; padding: .6rem 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+.cf-status li > span { opacity: .75; }
+.cf-status li[data-problem] > span { opacity: 1; font-weight: 700; color: #ff9d9d; }
+.cf-status p { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }

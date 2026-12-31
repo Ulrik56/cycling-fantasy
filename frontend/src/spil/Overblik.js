@@ -77,7 +77,7 @@ export default function Overblik({ riders, myPicks, onOpen }) {
         {content && !shown.length && <p>Der er ingen kommende løb lige nu.</p>}
         <ul className="cf-events">{shown.map((r) => <Loeb key={`${r.url} ${r.name}`} race={r} today={today} mine={mine} onOpen={onOpen} />)}</ul>
         {(more > 0 || all) && <button type="button" className="cf-link" onClick={() => setAll(!all)}>{all ? 'Vis færre' : `Vis ${more} løb mere`}</button>}
-        <p className="cf-muted"><small>Løb, TV og danskere til start er fra <a href="https://cykelkalenderen.dk" target="_blank" rel="noreferrer">cykelkalenderen.dk</a>. Land er fra UCI.</small></p>
+        <p className="cf-muted"><small>Løb, TV og danskere til start er fra <a href="https://cykelkalenderen.dk" target="_blank" rel="noreferrer">cykelkalenderen.dk</a>.</small></p>
       </section>
       <div>
         <Citat />

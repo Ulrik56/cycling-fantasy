@@ -106,3 +106,10 @@ export function country(name: string, races: [string, string][]): string | null 
   }
   return best >= 0.4 && found.size === 1 ? [...found][0] : null;
 }
+
+// Løb, der er aflyst eller udskudt, men stadig står hos cykelkalenderen. Datoen er den første, hvor løbet må vises igen.
+const CANCELLED: [RegExp, string][] = [
+  [/^Vuelta Ciclista a Canarias/, "2028-01-01"], [/^AlUla Tour/, "2028-01-01"],
+  [/^MEX Tour/, "2027-07-01"], [/^Clásica de la República/, "2027-07-01"], // flyttet til andet halvår 2027
+];
+export const cancelled = (name: string, from: string) => CANCELLED.some(([pattern, until]) => pattern.test(name) && from >= "2027-01-01" && from < until);

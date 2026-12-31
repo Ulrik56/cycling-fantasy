@@ -23,6 +23,7 @@ Stillingen (`10_stilling.sql`) tæller UCI-point fra 1. januar minus strafpoint.
 - Edge Function'en `indhold` (`11_overblik.sql`) henter kommende løb, TV og danskere fra cykelkalenderen.dk (kl. 4.40 og 15.40 UTC) og nyeste podcastafsnit fra podcastenes feeds (hver tredje time).
 - Navne på danskere hentes for løb inden for 10 dage. UCI har en kalender, men ingen startlister.
 - Fejler en hentning, bliver de gamle data stående. Prøv selv: `select private.call_indhold('{"action":"loeb"}');` og se svaret i `net._http_response`.
+- Aflyste og udskudte løb skjules med listen `CANCELLED` i `functions/indhold/parse.ts`.
 - Citaterne ligger i `frontend/src/citater.js`.
 
 ## Test og live

@@ -1,7 +1,7 @@
 // Henter kommende løb med danskere (cykelkalenderen.dk) og nyeste podcastafsnit til fanen Overblik.
 // Kaldes kun fra databasen (private.call_indhold). Siger en side nej, stopper vi og beholder de gamle data.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { calendar, country, danes, Dane, episode } from "./parse.ts";
+import { calendar, cancelled, country, danes, Dane, episode } from "./parse.ts";
 
 const SITE = "https://cykelkalenderen.dk";
 const DAYS_AHEAD = 10; // startlister hentes kun for løb inden for så mange dage
@@ -65,7 +65,7 @@ async function races(months?: string[]) {
   for (const race of new Set(days.map((d) => d.race))) {
     const own = days.filter((d) => d.race === race).sort((a, b) => a.day.localeCompare(b.day));
     const last = own[own.length - 1];
-    if (last.day < from) continue;
+    if (last.day < from || cancelled(own[0].name, own[0].day)) continue;
     const near = own.find((d) => d.day >= from)!;
     const count = Math.max(...own.map((d) => d.danes));
     let names: Dane[] = [];

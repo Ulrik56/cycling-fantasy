@@ -241,3 +241,4 @@ summary.cf-team { cursor: pointer; }
 .cf .cf-rulebook .cf-lead { font-size: 1.15rem; }
 .cf .cf-rulebook .cf-panel h3 { margin-top: 0; }
 .cf .cf-back { padding: 0; }
+.cf p.cf-narrow { margin: 1rem auto; text-align: center; }

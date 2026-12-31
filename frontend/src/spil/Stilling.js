@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SEASON } from './config';
 import { supabase, run, errorText } from './supabase';
 import { NeoPro, num } from './Rytter';
+import { Maerke } from './Maaler';
 import Flag from '../Flag';
 import { standings } from './sammentaelling';
 
@@ -50,6 +51,7 @@ export default function Stilling({ teams, profiles, riders, picks, locked, userI
                   <span className="cf-name">
                     <button type="button" className="cf-link" disabled={!rider.cyclist_id} onClick={() => onOpen(rider.cyclist_id)}>{rider.name}</button>
                     {rider.neo && <> <NeoPro /></>}
+                    {' '}<Maerke price={rider.price} points={Number(p)} />
                     {penalty > 0 && <small>Fratrukket {num(penalty)} strafpoint</small>}
                   </span>
                   <Gain value={g} />

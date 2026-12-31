@@ -242,3 +242,30 @@ summary.cf-team { cursor: pointer; }
 .cf .cf-rulebook .cf-panel h3 { margin-top: 0; }
 .cf .cf-back { padding: 0; }
 .cf p.cf-narrow { margin: 1rem auto; text-align: center; }
+
+/* Prisen holdt op mod pointene */
+.cf [data-trin='cannibale'] { --trin: #22c55e; }
+.cf [data-trin='campionissimo'] { --trin: #4ade80; }
+.cf [data-trin='capitano'] { --trin: #a3e635; }
+.cf [data-trin='gregario'] { --trin: #facc15; }
+.cf [data-trin='brocco'] { --trin: #fb923c; }
+.cf [data-trin='pacco'] { --trin: #f87171; }
+.cf-badge { display: inline-block; padding: .1rem .45rem; border-radius: 4px; background: var(--trin); color: #0f172a; font-weight: 700; font-size: .9rem; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cf-row > .cf-badge { align-self: center; margin-right: .75rem; }
+.cf-standteam .cf-badge { margin: 0 0 .3rem; font-size: .8rem; }
+.cf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cf-invest-bar { overflow: hidden; height: 10px; border-radius: 5px; background: #26334f; }
+.cf-invest-bar i { display: block; height: 100%; border-radius: 5px; background: var(--trin); }
+.cf-invest-text { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-top: .45rem; color: #b6c2d6; font-variant-numeric: tabular-nums; }
+.cf-mine-row { padding: .25rem .5rem .75rem; }
+.cf-mine-row > div:first-child { display: flex; align-items: center; gap: .75rem; }
+.cf .cf-mine-row .cf-rider { padding-left: 0; }
+.cf-mine-points { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.cf-mine-points strong { display: block; font-size: 1.25rem; line-height: 1.1; }
+.cf-myteam dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .75rem; margin: 0 0 1.1rem; }
+.cf-myteam dt { color: #b6c2d6; }
+.cf-myteam dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cf-myteam dd small { font-size: 1rem; font-weight: 400; color: #b6c2d6; }
+.cf .cf-rules .cf-trin { padding: 0; list-style: none; }
+.cf-trin .cf-badge { margin-right: .4rem; }
+.cf-profile .cf-invest { margin-bottom: 1rem; }

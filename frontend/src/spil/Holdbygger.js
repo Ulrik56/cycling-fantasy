@@ -5,8 +5,8 @@ import { RytterKnap, num } from './Rytter';
 import { Filtre, useFiltre } from './Filtre';
 import { readDraft, writeDraft } from './kladde';
 
-export default function Holdbygger({ season, riders, team, picks, locked, userId, onSaved, onOpen }) {
-  const [draft] = useState(() => (locked ? null : readDraft(season.year, userId, riders)));
+export default function Holdbygger({ season, riders, team, picks, userId, onSaved, onOpen }) {
+  const [draft] = useState(() => readDraft(season.year, userId, riders));
   const [chosen, setChosen] = useState(() => new Set(draft ? draft.riders : picks));
   const [name, setName] = useState(draft ? draft.name : team?.name || '');
   const filtre = useFiltre(riders);
@@ -21,12 +21,12 @@ export default function Holdbygger({ season, riders, team, picks, locked, userId
   const missing = season.team_size - chosen.size;
   const full = missing <= 0;
   const ready = missing === 0 && left >= 0;
-  const dirty = !locked && (name.trim() !== (team?.name || '')
+  const dirty = (name.trim() !== (team?.name || '')
     || chosen.size !== picks.length || picks.some((id) => !chosen.has(id)));
 
   useEffect(() => {
-    if (!locked) writeDraft(season.year, userId, dirty ? { name, riders: [...chosen] } : null);
-  }, [locked, dirty, name, chosen, season.year, userId]);
+    writeDraft(season.year, userId, dirty ? { name, riders: [...chosen] } : null);
+  }, [dirty, name, chosen, season.year, userId]);
 
   const visible = filtre.visible.filter((r) => !onlyAffordable || chosen.has(r.id) || (r.price <= left && !full));
 
@@ -53,18 +53,6 @@ export default function Holdbygger({ season, riders, team, picks, locked, userId
           : 'Alle ryttere er valgt. Husk at gemme.';
 
   if (!riders.length) return <div className="cf-panel"><h2>Rytterne er på vej</h2><p>Administratoren har ikke lagt årets ryttere ind endnu.</p></div>;
-  if (locked && !team) return <div className="cf-panel"><p>Du nåede ikke at oprette et hold inden deadline.</p></div>;
-
-  if (locked) {
-    return (
-      <>
-        <h2>{team.name}</h2>
-        <ul className="cf-list">
-          {mine.map((r) => <li key={r.id} className="cf-row"><RytterKnap rider={r} onOpen={onOpen} /><span className="cf-price">{num(r.price)}</span></li>)}
-        </ul>
-      </>
-    );
-  }
 
   return (
     <form className="cf-build" onSubmit={save}>

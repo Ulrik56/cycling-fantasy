@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SEASON } from './config';
 import { supabase, run, errorText } from './supabase';
 import Flag, { countryName } from '../Flag';
+import { Maaler } from './Maaler';
 import { NeoPro, num, teamText } from './Rytter';
 import { stageLabel, groupResults, bestResults, rankText, age, dateText, periodText } from './resultater';
 
@@ -25,7 +26,7 @@ function Resultater({ results }) {
   ));
 }
 
-export default function Profil({ id, rider, onClose, onReport }) {
+export default function Profil({ id, rider, started, onClose, onReport }) {
   const dialog = useRef(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -70,6 +71,7 @@ export default function Profil({ id, rider, onClose, onReport }) {
           <button type="button" className="cf-close" aria-label="Luk profil" onClick={onClose}>✕</button>
         </div>
         {rider && <p className="cf-profile-price">Pris i {SEASON} <strong>{num(rider.price)}</strong></p>}
+        {started && rider && data && <Maaler price={rider.price} points={Number(data.years.find((y) => y.year === SEASON)?.points) || 0} />}
 
         {error && <><p className="cf-error" role="alert">{error}</p><button type="button" className="cf-primary" onClick={load}>Prøv igen</button></>}
         {!data && !error && <p className="cf-wait">Henter…</p>}

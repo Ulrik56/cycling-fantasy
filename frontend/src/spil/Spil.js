@@ -3,6 +3,7 @@ import { SEASON } from './config';
 import { supabase, run, fetchAllRiders, fetchAllPicks, fetchAllTransfers, errorText, openedAsRecovery } from './supabase';
 import Login, { NyAdgangskode, SkiftAdgangskode } from './Login';
 import Holdbygger from './Holdbygger';
+import MitHold from './MitHold';
 import Hold from './Hold';
 import Overblik from './Overblik';
 import Stilling from './Stilling';
@@ -108,7 +109,9 @@ export default function Spil() {
         // Må ikke spærre for siden, hvis den fejler.
         me.is_admin ? run(supabase.rpc('admin_status')).catch(() => null) : null,
       ]);
-      setData({ me, season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports, status });
+      const started = Date.now() >= new Date(season.deadline).getTime();
+      const points = started ? await run(supabase.rpc('get_rider_points', { p_season: SEASON })).then((d) => d.riders).catch(() => null) : null;
+      setData({ me, season, riders, teams, profiles, picks, leagues, leagueMembers, windows, transfers, reports, status, points });
       setError('');
     } catch (e) { setError(errorText(e)); }
   }, [userId]);
@@ -154,18 +157,18 @@ export default function Spil() {
         {error && <p className="cf-error" role="alert">{error}</p>}
         {/* Holdbyggeren bliver i siden, så valg ikke forsvinder ved faneskift */}
         <div hidden={tab !== 'mit'}>
-          <Holdbygger key={locked ? `hold ${myPicks.join()}` : 'byg'} season={data.season} riders={data.riders}
-            team={myTeam} picks={myPicks} locked={locked} userId={userId} onSaved={load} onOpen={openProfile} />
+          {locked ? <MitHold data={data} team={myTeam} onOpen={openProfile} /> : <Holdbygger season={data.season} riders={data.riders}
+            team={myTeam} picks={myPicks} userId={userId} onSaved={load} onOpen={openProfile} />}
         </div>
         {tab === 'overblik' && <Overblik riders={data.riders} myPicks={myPicks} onOpen={openProfile} />}
-        {tab === 'ryttere' && <Ryttere riders={data.riders} onOpen={openProfile} />}
+        {tab === 'ryttere' && <Ryttere riders={data.riders} points={data.points} onOpen={openProfile} />}
         {tab === 'stilling' && <div className="cf-col"><Stilling {...data} locked={locked} userId={userId} onOpen={openProfile} /></div>}
         {tab === 'transfer' && <Transfer data={data} team={myTeam} picks={myPicks} locked={locked} onOpen={openProfile} onChange={load} />}
         {tab === 'ligaer' && <div className="cf-col"><Ligaer data={data} locked={locked} userId={userId} invite={invite} onInvite={setInvite} onOpen={openProfile} onChange={load} /></div>}
         {tab === 'regler' && <Regler season={data.season} windows={data.windows} locked={locked} onBuild={() => { setTab('mit'); window.scrollTo(0, 0); }} />}
         {tab === 'hold' && <div className="cf-col"><Hold teams={data.teams} profiles={data.profiles} /></div>}
         {tab === 'admin' && data.me.is_admin && <div className="cf-col"><Admin season={data.season} windows={data.windows} riderCount={data.riders.length} reports={data.reports} status={data.status} profiles={data.profiles} onChange={load} /></div>}
-        {profile && <Profil key={profile} id={profile} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}
+        {profile && <Profil key={profile} id={profile} started={locked} rider={data.riders.find((r) => r.cyclist_id === profile)} onClose={closeProfile} onReport={setReport} />}
         {newPassword === 'skift' && <SkiftAdgangskode email={session.user.email} onClose={() => setNewPassword(null)} />}
         {report !== null && <MeldFejl rider={report} onClose={() => setReport(null)} />}
       </>

@@ -73,3 +73,7 @@ En liga er et udsnit af den fælles stilling. Man kommer med via kode eller link
 
 - Et hold kan kun gemmes med præcis `seasons.team_size` ryttere. Et ufærdigt hold ligger i spillerens browser (`kladde.js`) og er ikke med i spillet.
 - Regelsiden (`Regler.js`) kan læses uden login via `get_rules`, som kun giver budget, holdstørrelse, deadline og transferdatoer.
+
+## Majspillet på testsiden (`test/maj.sql`)
+
+Testsiden leger, at det er 15. maj 2027: opdigtede resultater, 30 hold, transferskift og kommende løb. Filen må kun køres i testdatabasen og kan køres igen. Dagen står i `TEST_DAY` i `frontend/src/spil/config.js`; sæt den til `null` for at bruge dagen i dag. Den har ingen virkning på live.

@@ -98,6 +98,7 @@ begin
       cash := private.team_cash(t.id) + round(o.value * 0.95, 2);
       select v.* into i from val v where v.value <= cash and not exists (select 1 from public.team_riders tr where tr.team_id = t.id and tr.rider_id = v.id)
         and not exists (select 1 from public.transfers x where x.team_id = t.id and x.rider_id = v.id) order by v.pts * (0.3 + random()) desc limit 1;
+      exit when i.id is null; -- ingen, holdet har råd til
       insert into public.transfers (window_id, team_id, rider_id, kind, value, amount, created_at)
         values (w, t.id, o.id, 'ud', o.value, round(o.value * 0.95, 2), at), (w, t.id, i.id, 'ind', i.value, -i.value, at);
       delete from public.team_riders where team_id = t.id and rider_id = o.id;
